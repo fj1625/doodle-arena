@@ -1,0 +1,3387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>涂鸦角斗场</title>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f7f2e8;
+            --paper: #fffdf7;
+            --ink: #3a3a3a;
+            --accent: #ff8c42;
+            --accent-light: #ffd9b3;
+            --green: #7cb342;
+            --blue: #5c9ded;
+            --purple: #b085f5;
+            --red: #e74c3c;
+            --shadow: 4px 4px 0 rgba(0,0,0,0.12);
+        }
+
+        body {
+            font-family: 'ZCOOL KuaiLe', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 16px;
+            padding-top: 0;
+        }
+
+        /* ===== 导航栏 ===== */
+        .nav-bar {
+            background: var(--paper);
+            border-bottom: 3px solid var(--ink);
+            padding: 8px 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .nav-tab {
+            font-family: inherit;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .nav-tab.active {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.15);
+        }
+
+        .nav-tab:active {
+            transform: translate(1px, 1px);
+        }
+
+        /* ===== 视图 ===== */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        h1 {
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-shadow: 3px 3px 0 var(--accent-light);
+        }
+
+        .subtitle {
+            color: #777;
+            font-size: 0.95rem;
+        }
+
+        /* ===== 上传区 ===== */
+        .upload-zone {
+            background: var(--paper);
+            border: 3px dashed var(--accent);
+            border-radius: 20px;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .upload-zone:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.1);
+        }
+
+        .upload-zone.active {
+            border-color: var(--green);
+            background: #f1f8e9;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 8px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* ===== 分类选择 ===== */
+        .category-select {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .category-btn {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 12px 28px;
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 3px 3px 0 var(--ink);
+            background: #fff;
+            font-weight: bold;
+        }
+
+        .category-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .category-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--ink);
+        }
+
+        /* ===== 面板 ===== */
+        .panel {
+            background: var(--paper);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title .badge {
+            background: var(--accent);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        /* ===== 预览画布 ===== */
+        .preview-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .edit-canvas {
+            width: 100%;
+            max-width: 340px;
+            aspect-ratio: 1;
+            border: 4px solid var(--ink);
+            border-radius: 16px;
+            display: block;
+            margin: 0 auto;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .tool-section-title {
+            font-size: 0.9rem;
+            color: #888;
+            margin: 14px 0 8px;
+            padding-left: 2px;
+        }
+
+        .tool-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            font-family: inherit;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #fff;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .tool-btn.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .slider-group {
+            margin-bottom: 12px;
+        }
+
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+        }
+
+        /* ===== 表单 ===== */
+        .form-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        label {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 12px 14px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+            background: #fff;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .stats-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* ===== 按钮 ===== */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 12px 22px;
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 3px 3px 0 var(--ink);
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: 3px 3px 0 var(--ink) !important;
+        }
+
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--ink);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--green);
+            color: white;
+        }
+
+        .btn-purple {
+            background: var(--purple);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--red);
+            color: white;
+        }
+
+        /* ===== 卡片预览 ===== */
+        .card-stage {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            filter: drop-shadow(0 0 18px rgba(180,77,255,0.35));
+        }
+
+        .game-card {
+            width: 300px;
+            min-height: 460px;
+            background: linear-gradient(160deg, #0d0d2b 0%, #1a0a3e 40%, #0f0f35 100%);
+            border: 3px solid #e8c547;
+            border-radius: 20px;
+            padding: 14px;
+            box-shadow:
+                inset 0 0 40px rgba(100, 60, 200, 0.25),
+                0 0 20px rgba(200, 160, 50, 0.3),
+                0 8px 32px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::after {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border-radius: 16px;
+            border: 2px solid rgba(232, 197, 71, 0.35);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E"),
+                radial-gradient(ellipse at 30% 20%, rgba(180, 77, 255, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(0, 229, 255, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            border-radius: 18px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-name {
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            color: #f0c040;
+            text-shadow: 0 0 12px rgba(240, 192, 64, 0.5), 0 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .card-type {
+            font-size: 0.7rem;
+            padding: 3px 12px;
+            border: 2px solid #00e5ff;
+            border-radius: 20px;
+            background: rgba(0, 229, 255, 0.12);
+            color: #00e5ff;
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2), inset 0 0 8px rgba(0, 229, 255, 0.1);
+        }
+
+        .card-image-box {
+            width: 100%;
+            aspect-ratio: 1;
+            background: radial-gradient(ellipse at center, #1a1a40 0%, #0a0a20 100%);
+            border: 2px solid #e8c547;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            box-shadow: inset 0 0 24px rgba(0,0,0,0.5), 0 0 12px rgba(232,197,71,0.2);
+        }
+
+        .card-image-box .holo-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                transparent 30%,
+                rgba(0, 229, 255, 0.06) 35%,
+                rgba(180, 77, 255, 0.08) 40%,
+                rgba(255, 45, 149, 0.06) 45%,
+                transparent 50%
+            );
+            background-size: 200% 200%;
+            pointer-events: none;
+            z-index: 2;
+            animation: holoShimmer 4s ease-in-out infinite;
+        }
+
+        @keyframes holoShimmer {
+            0%, 100% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+        }
+
+        .card-image-box img {
+            width: 86%;
+            height: 86%;
+            object-fit: contain;
+            image-rendering: auto;
+            z-index: 1;
+            filter: drop-shadow(0 0 6px rgba(255,255,255,0.3));
+            background: #ffffff; /* 卡片预览中图片显示白底 */
+        }
+
+        .card-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 10px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat { text-align: center; }
+
+        .stat-value {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #e8c547;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin: 0 auto 3px;
+            background: radial-gradient(circle at 35% 35%, #2a2a55, #0d0d2b);
+            color: #fff8e7;
+            box-shadow: 0 0 10px rgba(232,197,71,0.3), inset 0 1px 3px rgba(255,255,255,0.1);
+        }
+
+        .stat:nth-child(1) .stat-value { color: #ff6b35; text-shadow: 0 0 8px rgba(255,107,53,0.6); }
+        .stat:nth-child(2) .stat-value { color: #c878ff; text-shadow: 0 0 8px rgba(200,120,255,0.6); }
+        .stat:nth-child(3) .stat-value { color: #39ff14; text-shadow: 0 0 8px rgba(57,255,20,0.6); }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: #a0a0c0;
+            letter-spacing: 1px;
+        }
+
+        .card-skill {
+            background: rgba(20, 20, 50, 0.85);
+            border: 1px solid rgba(232, 197, 71, 0.3);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            backdrop-filter: blur(4px);
+        }
+
+        .card-skill-title {
+            font-size: 0.8rem;
+            color: #4dc9f6;
+            margin-bottom: 3px;
+            text-shadow: 0 0 6px rgba(77,201,246,0.5);
+            letter-spacing: 1px;
+        }
+
+        .card-skill-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            word-break: break-word;
+            color: #d0d0e8;
+        }
+
+        /* ===== 画廊 ===== */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .gallery-item {
+            background: var(--paper);
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s;
+            box-shadow: 3px 3px 0 rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .gallery-item.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light), 3px 3px 0 rgba(0,0,0,0.1);
+        }
+
+        .gallery-item .selected-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent);
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            border: 2px solid white;
+        }
+
+        .gallery-item.selected .selected-badge {
+            display: flex;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .gallery-item .g-name {
+            font-size: 0.85rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .gallery-item .g-stats {
+            font-size: 0.7rem;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .gallery-item .delete-btn {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            background: var(--red);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            border: 2px solid white;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 2;
+        }
+
+        .gallery-item:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .hint {
+            background: #fff9c4;
+            border-left: 4px solid #fbc02d;
+            padding: 10px 14px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 14px;
+            font-size: 0.9rem;
+        }
+
+        .empty-tip {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+        }
+
+        /* ===== 组建战队 ===== */
+        .team-preview-box {
+            background: linear-gradient(160deg, #1a1a3e 0%, #0d0d2b 100%);
+            border: 3px solid #e8c547;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-preview-canvas {
+            width: 100%;
+            max-width: 320px;
+            height: 240px;
+            border-radius: 12px;
+        }
+
+        .team-preview-name {
+            font-size: 1.3rem;
+            color: #f0c040;
+            margin-top: 12px;
+            text-shadow: 0 0 8px rgba(240,192,64,0.5);
+        }
+
+        .team-preview-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 8px;
+            color: #a0a0c0;
+            font-size: 0.85rem;
+        }
+
+        /* ===== 角斗场 ===== */
+        .arena-stage {
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 40%, #90EE90 100%);
+            border: 4px solid var(--ink);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        #battleCanvas {
+            width: 100%;
+            display: block;
+        }
+
+        .battle-ui {
+            background: var(--paper);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .battle-hp-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .battle-hp-bar .hp-label {
+            font-size: 0.85rem;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .hp-track {
+            flex: 1;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--ink);
+        }
+
+        .hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+            border-radius: 8px;
+            transition: width 0.4s ease;
+            position: relative;
+        }
+
+        .hp-fill.player {
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+        }
+
+        .hp-fill::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            right: 4px;
+            height: 6px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 4px;
+        }
+
+        .hp-text {
+            font-size: 0.75rem;
+            min-width: 50px;
+            text-align: left;
+        }
+
+        .battle-log {
+            background: #1a1a2e;
+            color: #d0d0e8;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 0.9rem;
+            min-height: 80px;
+            max-height: 120px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            font-family: inherit;
+            line-height: 1.8;
+        }
+
+        .battle-log .log-turn {
+            color: #f0c040;
+        }
+
+        .battle-log .log-damage {
+            color: #ff6b6b;
+        }
+
+        .battle-log .log-heal {
+            color: #51cf66;
+        }
+
+        .battle-log .log-info {
+            color: #74c0fc;
+        }
+
+        .battle-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .battle-actions button {
+            min-width: 100px;
+        }
+
+        /* ===== 战绩榜 ===== */
+        .record-card {
+            background: var(--paper);
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 3px 3px 0 rgba(0,0,0,0.08);
+            position: relative;
+        }
+
+        .record-card .delete-record-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--red);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            border: 2px solid white;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 2;
+        }
+
+        .record-card:hover .delete-record-btn {
+            opacity: 1;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .record-result {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .record-result.win { color: var(--green); }
+        .record-result.lose { color: var(--red); }
+
+        .record-date {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .record-vs {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+        }
+
+        .record-vs img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #fff;
+            border: 2px solid #ddd;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: var(--paper);
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 3px 3px 0 rgba(0,0,0,0.08);
+        }
+
+        .stat-box .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .stat-box .stat-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* ===== 对战结算弹窗 ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--paper);
+            border: 4px solid var(--ink);
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.15);
+            animation: popIn 0.3s ease;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+        }
+
+        .modal-title.win { color: var(--green); }
+        .modal-title.lose { color: var(--red); }
+
+        /* ===== 隐藏元素 ===== */
+        #processCanvas { display: none; }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.6rem; }
+            .game-card { width: 100%; max-width: 300px; }
+            .nav-tab { font-size: 0.8rem; padding: 6px 10px; }
+            .stats-summary { grid-template-columns: 1fr; }
+            .stats-row-3 { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="nav-bar">
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="create">🎨 制作卡片</button>
+            <button class="nav-tab" data-tab="team">⚔️ 组建战队</button>
+            <button class="nav-tab" data-tab="arena">🏟️ 角斗场</button>
+            <button class="nav-tab" data-tab="records">🏆 战绩榜</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- ========================================== -->
+        <!-- 视图A：制作卡片 -->
+        <!-- ========================================== -->
+        <div id="viewCreate" class="view active">
+            <header>
+                <h1>🎨 涂鸦卡片工坊</h1>
+                <p class="subtitle">把孩子的涂鸦变成战斗卡片</p>
+            </header>
+
+            <!-- 分类选择 -->
+            <div class="category-select" id="categorySelect">
+                <button class="category-btn active" data-cat="character">🧙 角色</button>
+                <button class="category-btn" data-cat="prop">🗡️ 道具</button>
+            </div>
+
+            <!-- 上传区 -->
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">📷</div>
+                <p>点击拍照或选择图片</p>
+                <p class="subtitle" id="uploadHint">上传你的手绘小人儿</p>
+                <input type="file" id="fileInput" accept="image/*" capture="environment">
+            </div>
+
+            <!-- 处理画布 -->
+            <canvas id="processCanvas"></canvas>
+
+            <!-- 步骤1：确认抠图 -->
+            <div class="panel" id="stepCrop">
+                <div class="panel-title"><span class="badge">1</span> 看看识别得对不对</div>
+                <div class="hint">拖动滑块调整自动识别。用橡皮擦修掉多余部分，或调整大小位置。</div>
+                <div class="slider-group">
+                    <label><span>背景去除强度</span><span id="thresholdVal">50%</span></label>
+                    <input type="range" id="threshold" min="0" max="100" value="50">
+                </div>
+                <div class="slider-group">
+                    <label><span>边缘留白</span><span id="paddingVal">20</span></label>
+                    <input type="range" id="padding" min="0" max="60" value="20">
+                </div>
+                <div class="preview-wrap">
+                    <canvas class="edit-canvas" id="editCanvas" width="512" height="512"></canvas>
+                </div>
+                <div class="tool-section-title">🖌️ 手动修图</div>
+                <div class="tool-row">
+                    <button id="btnEraser" class="tool-btn active" data-mode="erase">🧹 橡皮擦</button>
+                    <button id="btnRestore" class="tool-btn" data-mode="restore">🔧 恢复笔</button>
+                    <button id="btnUndo" class="tool-btn">↩ 撤销</button>
+                </div>
+                <div class="slider-group">
+                    <label><span>画笔大小</span><span id="brushSizeVal">20px</span></label>
+                    <input type="range" id="brushSize" min="4" max="60" value="20">
+                </div>
+                <div class="tool-section-title">📐 调整大小和位置</div>
+                <div class="slider-group">
+                    <label><span>缩放</span><span id="scaleVal">100%</span></label>
+                    <input type="range" id="imgScale" min="50" max="200" value="100">
+                </div>
+                <div class="slider-group">
+                    <label><span>水平位置</span><span id="offsetXVal">0</span></label>
+                    <input type="range" id="imgOffsetX" min="-100" max="100" value="0">
+                </div>
+                <div class="slider-group">
+                    <label><span>垂直位置</span><span id="offsetYVal">0</span></label>
+                    <input type="range" id="imgOffsetY" min="-100" max="100" value="0">
+                </div>
+                <div class="btn-group">
+                    <button class="btn-primary" id="btnToForm">👍 好了，填卡片信息</button>
+                    <button class="btn-secondary" id="btnRetake">🔄 重拍一张</button>
+                </div>
+            </div>
+
+            <!-- 步骤2：填写卡片 -->
+            <div class="panel" id="stepForm">
+                <div class="panel-title"><span class="badge">2</span> 填写卡片信息</div>
+                <div class="form-grid">
+                    <div class="form-row">
+                        <label for="cName">名字</label>
+                        <input type="text" id="cName" placeholder="比如：火焰龙、时光剑">
+                    </div>
+                    <div class="form-row">
+                        <label for="cSkill">技能 / 效果</label>
+                        <textarea id="cSkill" placeholder="怎么描述它的能力？"></textarea>
+                    </div>
+
+                    <!-- 角色属性 -->
+                    <div id="charStatsRow" class="stats-row-3">
+                        <div class="form-row">
+                            <label for="cAtk">攻击</label>
+                            <input type="number" id="cAtk" min="1" max="999" value="10">
+                        </div>
+                        <div class="form-row">
+                            <label for="cHp">耐久</label>
+                            <input type="number" id="cHp" min="1" max="999" value="20">
+                        </div>
+                        <div class="form-row">
+                            <label for="cSpeed">速度</label>
+                            <input type="number" id="cSpeed" min="1" max="99" value="10">
+                        </div>
+                    </div>
+
+                    <!-- 道具属性 -->
+                    <div id="propStatsRow" class="stats-row" style="display:none;">
+                        <div class="form-row">
+                            <label for="cPropAtk">攻击加成</label>
+                            <input type="number" id="cPropAtk" min="0" max="99" value="5">
+                        </div>
+                        <div class="form-row">
+                            <label for="cPropHp">耐久加成</label>
+                            <input type="number" id="cPropHp" min="0" max="99" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="cRarity">稀有度</label>
+                        <select id="cRarity">
+                            <option value="普通">⭐ 普通</option>
+                            <option value="稀有">⭐⭐ 稀有</option>
+                            <option value="史诗">⭐⭐⭐ 史诗</option>
+                            <option value="传说">⭐⭐⭐⭐ 传说</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-primary" id="btnPreview">✨ 生成卡片</button>
+                    <button class="btn-secondary" id="btnBackCrop">← 返回修改图片</button>
+                </div>
+            </div>
+
+            <!-- 步骤3：卡片预览 -->
+            <div class="panel" id="stepCard">
+                <div class="panel-title">卡片预览</div>
+                <div class="card-stage">
+                    <div class="game-card" id="gameCard">
+                        <div class="card-header">
+                            <div class="card-name" id="pName">未命名</div>
+                            <div class="card-type" id="pType">角色</div>
+                        </div>
+                        <div class="card-image-box">
+                            <div class="holo-overlay"></div>
+                            <img id="pImage" src="" alt="角色">
+                        </div>
+                        <div class="card-stats">
+                            <div class="stat">
+                                <div class="stat-value" id="pAtk">10</div>
+                                <div class="stat-label">攻击</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value" id="pRarity">⭐</div>
+                                <div class="stat-label" id="pRarityLabel">普通</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value" id="pHp">20</div>
+                                <div class="stat-label">耐久</div>
+                            </div>
+                        </div>
+                        <div class="card-skill">
+                            <div class="card-skill-title">技能 / 效果</div>
+                            <div class="card-skill-text" id="pSkill">暂无描述</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group" style="justify-content: center;">
+                    <button class="btn-success" id="btnSave">💾 保存到卡片册</button>
+                    <button class="btn-danger" id="btnDeleteCard" style="display:none;">🗑️ 删除卡片</button>
+                    <button class="btn-secondary" id="btnEditInfo" style="display:none;">✏️ 编辑信息</button>
+                    <button class="btn-purple" id="btnDownload">⬇️ 下载卡片图片</button>
+                    <button class="btn-secondary" id="btnNew">➕ 再做一张</button>
+                </div>
+            </div>
+
+            <!-- 角色画廊 -->
+            <div class="panel active" id="panelCharGallery">
+                <div class="panel-title">🧙 已保存的角色</div>
+                <div id="charGalleryBox">
+                    <div class="empty-tip">还没有角色，先制作一个吧！</div>
+                </div>
+            </div>
+
+            <!-- 道具画廊 -->
+            <div class="panel active" id="panelPropGallery">
+                <div class="panel-title">🗡️ 已保存的道具</div>
+                <div id="propGalleryBox">
+                    <div class="empty-tip">还没有道具，先制作一个吧！</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 视图B：组建战队 -->
+        <!-- ========================================== -->
+        <div id="viewTeam" class="view">
+            <header>
+                <h1>⚔️ 组建战队</h1>
+                <p class="subtitle">选一个角色，再挑一件道具</p>
+            </header>
+
+            <div class="hint">👈 点击选择角色和道具，下方预览会实时更新。道具会固定在角色右手位置。</div>
+
+            <div class="panel active">
+                <div class="panel-title">🧙 选择角色</div>
+                <div id="teamCharSelect">
+                    <div class="empty-tip">还没有角色，去「制作卡片」创建吧！</div>
+                </div>
+            </div>
+
+            <div class="panel active">
+                <div class="panel-title">🗡️ 选择道具（可选）</div>
+                <div id="teamPropSelect">
+                    <div class="empty-tip">还没有道具，去「制作卡片」创建吧！</div>
+                </div>
+            </div>
+
+            <!-- 战队预览 -->
+            <div class="team-preview-box" id="teamPreviewBox">
+                <canvas id="teamPreviewCanvas" class="team-preview-canvas" width="320" height="240"></canvas>
+                <div class="team-preview-name" id="teamPreviewName">请选择角色</div>
+                <div class="team-preview-stats" id="teamPreviewStats">--</div>
+            </div>
+
+            <div class="btn-group" style="justify-content: center;">
+                <button class="btn-success" id="btnSaveTeam" disabled>💾 保存战队配置</button>
+                <button class="btn-primary" id="btnGoArena" disabled>🏟️ 进入角斗场</button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 视图C：角斗场 -->
+        <!-- ========================================== -->
+        <div id="viewArena" class="view">
+            <header>
+                <h1>🏟️ 涂鸦角斗场</h1>
+                <p class="subtitle" id="arenaSubtitle">准备好战斗了吗？</p>
+            </header>
+
+            <div id="arenaNoTeam" class="empty-tip" style="padding: 60px 20px;">
+                <p style="font-size: 1.2rem; margin-bottom: 12px;">🙈 还没有战队</p>
+                <p>先去「组建战队」挑选你的战士吧！</p>
+            </div>
+
+            <div id="arenaBattle" style="display:none;">
+                <!-- HP条 -->
+                <div class="battle-ui" style="margin-bottom: 12px;">
+                    <div class="battle-hp-bar">
+                        <span class="hp-label" id="playerName">我方</span>
+                        <div class="hp-track">
+                            <div class="hp-fill player" id="playerHpBar" style="width:100%"></div>
+                        </div>
+                        <span class="hp-text" id="playerHpText">100/100</span>
+                    </div>
+                    <div class="battle-hp-bar">
+                        <span class="hp-label" id="enemyName">敌方</span>
+                        <div class="hp-track">
+                            <div class="hp-fill" id="enemyHpBar" style="width:100%"></div>
+                        </div>
+                        <span class="hp-text" id="enemyHpText">100/100</span>
+                    </div>
+                </div>
+
+                <!-- 战斗场景 -->
+                <div class="arena-stage">
+                    <canvas id="battleCanvas" width="680" height="360"></canvas>
+                </div>
+
+                <!-- 战斗日志与操作 -->
+                <div class="battle-ui">
+                    <div class="battle-log" id="battleLog">
+                        <div class="log-info">💡 战斗开始！选择你的行动...</div>
+                    </div>
+                    <div class="battle-actions" id="battleActions">
+                        <button class="btn-danger" id="btnAttack">⚔️ 普通攻击</button>
+                        <button class="btn-secondary" id="btnDefend">🛡️ 防御姿态</button>
+                        <button class="btn-purple" id="btnSkill">✨ 释放技能</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 视图D：战绩榜 -->
+        <!-- ========================================== -->
+        <div id="viewRecords" class="view">
+            <header>
+                <h1>🏆 战绩榜</h1>
+                <p class="subtitle">你的战斗历程</p>
+            </header>
+
+            <div class="stats-summary" id="statsSummary">
+                <div class="stat-box">
+                    <div class="stat-number" id="statTotal">0</div>
+                    <div class="stat-label">总场次</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="statWin">0</div>
+                    <div class="stat-label">胜利</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="statRate">0%</div>
+                    <div class="stat-label">胜率</div>
+                </div>
+            </div>
+
+            <div class="panel active">
+                <div class="panel-title">📜 最近战斗</div>
+                <div id="recordsList">
+                    <div class="empty-tip">还没有战斗记录，去角斗场试试身手吧！</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结算弹窗 -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-box">
+            <div class="modal-title" id="modalTitle">🎉 胜利！</div>
+            <p id="modalDesc" style="margin-bottom: 16px; color: #555;">你的涂鸦战士击败了对手！</p>
+            <div class="btn-group" style="justify-content: center;">
+                <button class="btn-primary" id="btnModalArena">🔄 再来一局</button>
+                <button class="btn-secondary" id="btnModalTeam">⚔️ 调整战队</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  全局状态与DOM引用
+        // ============================================================
+        const views = {
+            create: document.getElementById('viewCreate'),
+            team: document.getElementById('viewTeam'),
+            arena: document.getElementById('viewArena'),
+            records: document.getElementById('viewRecords'),
+        };
+        const navTabs = document.querySelectorAll('.nav-tab');
+
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const processCanvas = document.getElementById('processCanvas');
+        const ctx = processCanvas.getContext('2d', { willReadFrequently: true });
+
+        const stepCrop = document.getElementById('stepCrop');
+        const stepForm = document.getElementById('stepForm');
+        const stepCard = document.getElementById('stepCard');
+        const panelCharGallery = document.getElementById('panelCharGallery');
+        const panelPropGallery = document.getElementById('panelPropGallery');
+
+        const editCanvas = document.getElementById('editCanvas');
+        const editCtx = editCanvas.getContext('2d');
+        const thresholdInput = document.getElementById('threshold');
+        const thresholdVal = document.getElementById('thresholdVal');
+        const paddingInput = document.getElementById('padding');
+        const paddingVal = document.getElementById('paddingVal');
+
+        const btnEraser = document.getElementById('btnEraser');
+        const btnRestore = document.getElementById('btnRestore');
+        const btnUndo = document.getElementById('btnUndo');
+        const brushSizeInput = document.getElementById('brushSize');
+        const brushSizeVal = document.getElementById('brushSizeVal');
+        const imgScaleInput = document.getElementById('imgScale');
+        const scaleVal = document.getElementById('scaleVal');
+        const imgOffsetXInput = document.getElementById('imgOffsetX');
+        const offsetXVal = document.getElementById('offsetXVal');
+        const imgOffsetYInput = document.getElementById('imgOffsetY');
+        const offsetYVal = document.getElementById('offsetYVal');
+
+        const inputs = {
+            name: document.getElementById('cName'),
+            skill: document.getElementById('cSkill'),
+            atk: document.getElementById('cAtk'),
+            hp: document.getElementById('cHp'),
+            speed: document.getElementById('cSpeed'),
+            propAtk: document.getElementById('cPropAtk'),
+            propHp: document.getElementById('cPropHp'),
+            rarity: document.getElementById('cRarity'),
+        };
+
+        const pName = document.getElementById('pName');
+        const pType = document.getElementById('pType');
+        const pImage = document.getElementById('pImage');
+        const pAtk = document.getElementById('pAtk');
+        const pHp = document.getElementById('pHp');
+        const pRarity = document.getElementById('pRarity');
+        const pRarityLabel = document.getElementById('pRarityLabel');
+        const pSkill = document.getElementById('pSkill');
+
+        // 状态
+        let originalImage = null;
+        let croppedDataUrl = null;
+        let currentCategory = 'character'; // 'character' | 'prop'
+        let editingId = null; // 当前正在编辑的卡片ID（null表示新建）
+
+        // 手动编辑状态
+        let baseImageData = null;
+        let workingImageData = null;
+        let undoStack = [];
+        const MAX_UNDO = 30;
+        let editMode = 'erase';
+        let brushSize = 20;
+        let imgScale = 1.0;
+        let imgOffsetX = 0;
+        let imgOffsetY = 0;
+        let isDrawing = false;
+
+        // 数据存储（新结构）
+        let characters = JSON.parse(localStorage.getItem('doodleCharacters') || '[]');
+        let props = JSON.parse(localStorage.getItem('doodleProps') || '[]');
+        let teamConfig = JSON.parse(localStorage.getItem('doodleTeam') || 'null');
+        let battleRecords = JSON.parse(localStorage.getItem('doodleRecords') || '[]');
+
+        // 兼容：迁移旧数据
+        function migrateOldData() {
+            const old = localStorage.getItem('doodleCards');
+            if (!old) return;
+            try {
+                const oldCards = JSON.parse(old);
+                oldCards.forEach(c => {
+                    if (!c.category) c.category = 'character';
+                    if (c.category === 'character') characters.push(c);
+                    else props.push(c);
+                });
+                localStorage.setItem('doodleCharacters', JSON.stringify(characters));
+                localStorage.setItem('doodleProps', JSON.stringify(props));
+                localStorage.removeItem('doodleCards');
+            } catch(e) {}
+        }
+        migrateOldData();
+
+        // ============================================================
+        //  导航切换
+        // ============================================================
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.dataset.tab;
+                navTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                Object.values(views).forEach(v => v.classList.remove('active'));
+                views[target].classList.add('active');
+                if (target === 'team') renderTeamSelect();
+                if (target === 'arena') initArena();
+                if (target === 'records') renderRecords();
+            });
+        });
+
+        // ============================================================
+        //  分类选择
+        // ============================================================
+        const catBtns = document.querySelectorAll('.category-btn');
+        catBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                catBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.dataset.cat;
+                document.getElementById('uploadHint').textContent =
+                    currentCategory === 'character' ? '上传你的手绘小人儿' : '上传一件手绘道具（武器、盾牌等）';
+            });
+        });
+
+        // ============================================================
+        //  初始化与事件绑定（原有功能）
+        // ============================================================
+        renderCharGallery();
+        renderPropGallery();
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('active'); });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('active'));
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault(); uploadZone.classList.remove('active');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+        });
+
+        thresholdInput.addEventListener('input', (e) => {
+            thresholdVal.textContent = e.target.value + '%';
+            if (originalImage) recalcCrop();
+        });
+        paddingInput.addEventListener('input', (e) => {
+            paddingVal.textContent = e.target.value;
+            if (originalImage) recalcCrop();
+        });
+
+        btnEraser.addEventListener('click', () => setEditMode('erase'));
+        btnRestore.addEventListener('click', () => setEditMode('restore'));
+        btnUndo.addEventListener('click', undoEdit);
+        brushSizeInput.addEventListener('input', (e) => {
+            brushSize = parseInt(e.target.value, 10);
+            brushSizeVal.textContent = brushSize + 'px';
+        });
+        imgScaleInput.addEventListener('input', (e) => {
+            imgScale = parseInt(e.target.value, 10) / 100;
+            scaleVal.textContent = Math.round(imgScale * 100) + '%';
+            renderDisplay(); updateFinalCrop();
+        });
+        imgOffsetXInput.addEventListener('input', (e) => {
+            imgOffsetX = parseInt(e.target.value, 10);
+            offsetXVal.textContent = imgOffsetX;
+            renderDisplay(); updateFinalCrop();
+        });
+        imgOffsetYInput.addEventListener('input', (e) => {
+            imgOffsetY = parseInt(e.target.value, 10);
+            offsetYVal.textContent = imgOffsetY;
+            renderDisplay(); updateFinalCrop();
+        });
+
+        // 编辑画布事件
+        function getCanvasPos(e) {
+            const rect = editCanvas.getBoundingClientRect();
+            const scaleX = editCanvas.width / rect.width;
+            const scaleY = editCanvas.height / rect.height;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+        }
+        editCanvas.addEventListener('mousedown', (e) => { if (editMode !== 'off') { isDrawing = true; pushUndo(); const p = getCanvasPos(e); applyBrush(p.x, p.y); } });
+        editCanvas.addEventListener('mousemove', (e) => { if (isDrawing && editMode !== 'off') { const p = getCanvasPos(e); applyBrush(p.x, p.y); } });
+        editCanvas.addEventListener('mouseup', () => { isDrawing = false; });
+        editCanvas.addEventListener('mouseleave', () => { isDrawing = false; });
+        editCanvas.addEventListener('touchstart', (e) => { if (editMode !== 'off') { e.preventDefault(); isDrawing = true; pushUndo(); const p = getCanvasPos(e); applyBrush(p.x, p.y); } });
+        editCanvas.addEventListener('touchmove', (e) => { if (isDrawing && editMode !== 'off') { e.preventDefault(); const p = getCanvasPos(e); applyBrush(p.x, p.y); } });
+        editCanvas.addEventListener('touchend', () => { isDrawing = false; });
+
+        document.getElementById('btnToForm').addEventListener('click', () => { updateFinalCrop(); showStep('form'); });
+        document.getElementById('btnRetake').addEventListener('click', resetUpload);
+        document.getElementById('btnPreview').addEventListener('click', generateCardPreview);
+        document.getElementById('btnBackCrop').addEventListener('click', () => showStep('crop'));
+        document.getElementById('btnSave').addEventListener('click', saveCard);
+        document.getElementById('btnDeleteCard').addEventListener('click', () => {
+            if (editingId) {
+                deleteCard(editingId, currentCategory === 'character' ? 'char' : 'prop');
+            }
+        });
+        document.getElementById('btnEditInfo').addEventListener('click', () => showStep('form'));
+        document.getElementById('btnDownload').addEventListener('click', downloadCard);
+        document.getElementById('btnNew').addEventListener('click', resetAll);
+
+        Object.values(inputs).forEach(el => {
+            if (el) el.addEventListener('input', updateCardText);
+        });
+
+        // ============================================================
+        //  文件处理与抠图（复用原有）
+        // ============================================================
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) return alert('请选择图片文件');
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    originalImage = img;
+                    recalcCrop();
+                    showStep('crop');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function recalcCrop() {
+            if (!originalImage) return;
+            const sensitivity = parseInt(thresholdInput.value, 10);
+            const padding = parseInt(paddingInput.value, 10);
+            const TARGET_SIZE = 512;
+            const maxSource = 1024;
+            let srcW = originalImage.naturalWidth;
+            let srcH = originalImage.naturalHeight;
+            const scale = Math.min(1, maxSource / Math.max(srcW, srcH));
+            srcW = Math.round(srcW * scale);
+            srcH = Math.round(srcH * scale);
+
+            processCanvas.width = srcW;
+            processCanvas.height = srcH;
+            ctx.clearRect(0, 0, srcW, srcH);
+            ctx.drawImage(originalImage, 0, 0, srcW, srcH);
+
+            const imgData = ctx.getImageData(0, 0, srcW, srcH);
+            const data = imgData.data;
+
+            function luminance(r, g, b) { return 0.299 * r + 0.587 * g + 0.114 * b; }
+            function saturation(r, g, b) {
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                return max === 0 ? 0 : (max - min) / max;
+            }
+
+            const HIST_BINS = 32;
+            const hist = new Array(HIST_BINS).fill(0);
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i + 3] < 128) continue;
+                const lum = luminance(data[i], data[i + 1], data[i + 2]);
+                const bin = Math.min(HIST_BINS - 1, Math.floor(lum / (256 / HIST_BINS)));
+                hist[bin]++;
+            }
+
+            let peakBin = Math.floor(HIST_BINS * 0.55);
+            let peakCount = 0;
+            for (let b = Math.floor(HIST_BINS * 0.55); b < HIST_BINS; b++) {
+                if (hist[b] > peakCount) { peakCount = hist[b]; peakBin = b; }
+            }
+            const bgLuminance = (peakBin + 0.5) * (256 / HIST_BINS);
+            const offsetRatio = 0.03 + (sensitivity / 100) * 0.52;
+            const offset = Math.max(5, bgLuminance * offsetRatio);
+            const bgThreshold = Math.max(5, bgLuminance - offset);
+
+            function isBackground(r, g, b, a) {
+                if (a < 128) return true;
+                const lum = luminance(r, g, b);
+                const sat = saturation(r, g, b);
+                if (lum >= bgThreshold && sat < 0.22) return true;
+                if (lum >= bgLuminance - 12 && sat < 0.12) return true;
+                if (sensitivity >= 70 && lum >= bgLuminance - 40 && sat < 0.08) return true;
+                return false;
+            }
+
+            let minX = srcW, minY = srcH, maxX = 0, maxY = 0;
+            let hasContent = false;
+            for (let y = 0; y < srcH; y++) {
+                for (let x = 0; x < srcW; x++) {
+                    const i = (y * srcW + x) * 4;
+                    if (!isBackground(data[i], data[i + 1], data[i + 2], data[i + 3])) {
+                        hasContent = true;
+                        if (x < minX) minX = x;
+                        if (y < minY) minY = y;
+                        if (x > maxX) maxX = x;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+
+            if (!hasContent) { minX = 0; minY = 0; maxX = srcW - 1; maxY = srcH - 1; }
+
+            let cropX = minX - padding;
+            let cropY = minY - padding;
+            let cropW = maxX - minX + 1 + padding * 2;
+            let cropH = maxY - minY + 1 + padding * 2;
+            const size = Math.max(cropW, cropH);
+            cropX = Math.max(0, Math.round(cropX - (size - cropW) / 2));
+            cropY = Math.max(0, Math.round(cropY - (size - cropH) / 2));
+            let finalSize = size;
+            if (cropX + finalSize > srcW) finalSize = srcW - cropX;
+            if (cropY + finalSize > srcH) { cropY = srcH - finalSize; if (cropY < 0) { cropY = 0; finalSize = srcH; } }
+            if (cropX < 0) { finalSize += cropX; cropX = 0; }
+            if (cropY < 0) { finalSize += cropY; cropY = 0; }
+
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = srcW;
+            tempCanvas.height = srcH;
+            const tCtx = tempCanvas.getContext('2d');
+            tCtx.drawImage(originalImage, 0, 0, srcW, srcH);
+            const tData = tCtx.getImageData(0, 0, srcW, srcH);
+            const td = tData.data;
+            for (let i = 0; i < td.length; i += 4) {
+                if (isBackground(td[i], td[i + 1], td[i + 2], td[i + 3])) td[i + 3] = 0;
+            }
+            tCtx.putImageData(tData, 0, 0);
+
+            // 使用全新离屏canvas（避免DOM隐藏canvas的getImageData问题）
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = TARGET_SIZE;
+            outCanvas.height = TARGET_SIZE;
+            const outCtx = outCanvas.getContext('2d');
+            outCtx.clearRect(0, 0, TARGET_SIZE, TARGET_SIZE);
+            outCtx.drawImage(tempCanvas, cropX, cropY, finalSize, finalSize, 0, 0, TARGET_SIZE, TARGET_SIZE);
+
+            baseImageData = outCtx.getImageData(0, 0, TARGET_SIZE, TARGET_SIZE);
+            workingImageData = new ImageData(new Uint8ClampedArray(baseImageData.data), baseImageData.width, baseImageData.height);
+            undoStack = [];
+            resetEditParams();
+            renderDisplay();
+            updateFinalCrop();
+        }
+
+        // ============================================================
+        //  手动编辑（复用原有）
+        // ============================================================
+        function resetEditParams() {
+            imgScale = 1.0; imgOffsetX = 0; imgOffsetY = 0;
+            imgScaleInput.value = 100; scaleVal.textContent = '100%';
+            imgOffsetXInput.value = 0; offsetXVal.textContent = '0';
+            imgOffsetYInput.value = 0; offsetYVal.textContent = '0';
+        }
+        function setEditMode(mode) {
+            editMode = mode;
+            btnEraser.classList.toggle('active', mode === 'erase');
+            btnRestore.classList.toggle('active', mode === 'restore');
+            editCanvas.style.cursor = mode === 'erase' ? 'cell' : mode === 'restore' ? 'copy' : 'crosshair';
+        }
+        function pushUndo() {
+            if (!workingImageData) return;
+            undoStack.push(new ImageData(new Uint8ClampedArray(workingImageData.data), workingImageData.width, workingImageData.height));
+            if (undoStack.length > MAX_UNDO) undoStack.shift();
+        }
+        function undoEdit() {
+            if (!workingImageData || undoStack.length === 0) return;
+            const prev = undoStack.pop();
+            workingImageData.data.set(prev.data);
+            renderDisplay(); updateFinalCrop();
+        }
+        function applyBrush(cx, cy) {
+            if (!workingImageData) return;
+            const data = workingImageData.data;
+            const w = workingImageData.width, h = workingImageData.height;
+            const radius = brushSize / 2;
+            const r2 = radius * radius;
+            const x0 = Math.max(0, Math.floor(cx - radius));
+            const y0 = Math.max(0, Math.floor(cy - radius));
+            const x1 = Math.min(w, Math.ceil(cx + radius));
+            const y1 = Math.min(h, Math.ceil(cy + radius));
+            if (editMode === 'erase') {
+                for (let y = y0; y < y1; y++) {
+                    for (let x = x0; x < x1; x++) {
+                        if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r2) continue;
+                        data[(y * w + x) * 4 + 3] = 0;
+                    }
+                }
+            } else if (editMode === 'restore' && baseImageData) {
+                for (let y = y0; y < y1; y++) {
+                    for (let x = x0; x < x1; x++) {
+                        if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r2) continue;
+                        const i = (y * w + x) * 4;
+                        data[i] = baseImageData.data[i];
+                        data[i + 1] = baseImageData.data[i + 1];
+                        data[i + 2] = baseImageData.data[i + 2];
+                        data[i + 3] = baseImageData.data[i + 3];
+                    }
+                }
+            }
+            renderDisplay(); updateFinalCrop();
+        }
+        function renderDisplay() {
+            if (!workingImageData) return;
+            const W = editCanvas.width, H = editCanvas.height;
+            editCtx.clearRect(0, 0, W, H);
+            const tile = 16;
+            for (let y = 0; y < H; y += tile) {
+                for (let x = 0; x < W; x += tile) {
+                    editCtx.fillStyle = ((x / tile + y / tile) % 2 === 0) ? '#d0d0d0' : '#ffffff';
+                    editCtx.fillRect(x, y, tile, tile);
+                }
+            }
+            const tmp = document.createElement('canvas');
+            tmp.width = workingImageData.width;
+            tmp.height = workingImageData.height;
+            const tCtx = tmp.getContext('2d');
+            tCtx.putImageData(workingImageData, 0, 0);
+            const scaledW = W * imgScale, scaledH = H * imgScale;
+            const offX = (imgOffsetX / 100) * scaledW;
+            const offY = (imgOffsetY / 100) * scaledH;
+            const drawX = (W - scaledW) / 2 + offX;
+            const drawY = (H - scaledH) / 2 + offY;
+            editCtx.drawImage(tmp, drawX, drawY, scaledW, scaledH);
+        }
+        function updateFinalCrop() {
+            if (!workingImageData) return;
+            const SIZE = 512;
+            const cvs = document.createElement('canvas');
+            cvs.width = SIZE; cvs.height = SIZE;
+            const c = cvs.getContext('2d');
+            // 透明背景（不再填充白色，保证PNG透明通道）
+            c.clearRect(0, 0, SIZE, SIZE);
+            const tmp = document.createElement('canvas');
+            tmp.width = workingImageData.width;
+            tmp.height = workingImageData.height;
+            const tCtx = tmp.getContext('2d');
+            tCtx.putImageData(workingImageData, 0, 0);
+            const scaledW = SIZE * imgScale, scaledH = SIZE * imgScale;
+            const offX = (imgOffsetX / 100) * scaledW;
+            const offY = (imgOffsetY / 100) * scaledH;
+            const drawX = (SIZE - scaledW) / 2 + offX;
+            const drawY = (SIZE - scaledH) / 2 + offY;
+            c.drawImage(tmp, drawX, drawY, scaledW, scaledH);
+            croppedDataUrl = cvs.toDataURL('image/png');
+        }
+
+        // ============================================================
+        //  步骤切换与重置
+        // ============================================================
+        function showStep(name) {
+            stepCrop.classList.remove('active');
+            stepForm.classList.remove('active');
+            stepCard.classList.remove('active');
+            if (name === 'crop') stepCrop.classList.add('active');
+            if (name === 'form') {
+                stepForm.classList.add('active');
+                stepForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // 根据分类显示/隐藏属性行
+                document.getElementById('charStatsRow').style.display = currentCategory === 'character' ? 'grid' : 'none';
+                document.getElementById('propStatsRow').style.display = currentCategory === 'prop' ? 'grid' : 'none';
+            }
+            if (name === 'card') {
+                stepCard.classList.add('active');
+                stepCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // 根据编辑/新建模式更新按钮
+                const btnSave = document.getElementById('btnSave');
+                const btnDelete = document.getElementById('btnDeleteCard');
+                const btnEdit = document.getElementById('btnEditInfo');
+                if (editingId) {
+                    btnSave.textContent = '💾 更新卡片';
+                    btnDelete.style.display = 'inline-block';
+                    btnEdit.style.display = 'inline-block';
+                } else {
+                    btnSave.textContent = '💾 保存到卡片册';
+                    btnDelete.style.display = 'none';
+                    btnEdit.style.display = 'none';
+                }
+            }
+        }
+
+        function resetUpload() {
+            fileInput.value = '';
+            originalImage = null;
+            croppedDataUrl = null;
+            baseImageData = null;
+            workingImageData = null;
+            undoStack = [];
+            editCtx.clearRect(0, 0, editCanvas.width, editCanvas.height);
+            showStep(null);
+        }
+
+        function resetAll() {
+            resetUpload();
+            editingId = null;
+            Object.values(inputs).forEach(el => {
+                if (!el) return;
+                if (el.tagName === 'SELECT') el.selectedIndex = 0;
+                else if (el.type === 'number') el.value = el.id === 'cSpeed' ? 10 : el.id.startsWith('cProp') ? (el.id === 'cPropAtk' ? 5 : 0) : 10;
+                else el.value = '';
+            });
+            inputs.rarity.value = '普通';
+            currentCategory = 'character';
+            catBtns.forEach(b => b.classList.toggle('active', b.dataset.cat === 'character'));
+        }
+
+        // ============================================================
+        //  卡片生成与预览
+        // ============================================================
+        function rarityInfo(r) {
+            const map = { '普通': ['⭐', '普通'], '稀有': ['⭐⭐', '稀有'], '史诗': ['⭐⭐⭐', '史诗'], '传说': ['⭐⭐⭐⭐', '传说'] };
+            const [stars, label] = map[r] || ['⭐', '普通'];
+            let starFontSize = '1.2rem', starFontPx = 28;
+            if (stars.length >= 4) { starFontSize = '0.6rem'; starFontPx = 18; }
+            else if (stars.length >= 3) { starFontSize = '0.72rem'; starFontPx = 21; }
+            else if (stars.length >= 2) { starFontSize = '0.95rem'; starFontPx = 25; }
+            return { stars, label, starFontSize, starFontPx };
+        }
+
+        function updateCardText() {
+            pName.textContent = inputs.name.value.trim() || '未命名';
+            pType.textContent = currentCategory === 'character' ? '角色' : '道具';
+            pSkill.textContent = inputs.skill.value.trim() || '暂无描述';
+            // 根据分类显示不同的属性值
+            if (currentCategory === 'prop') {
+                pAtk.textContent = inputs.propAtk.value || 0;
+                pHp.textContent = inputs.propHp.value || 0;
+            } else {
+                pAtk.textContent = inputs.atk.value || 0;
+                pHp.textContent = inputs.hp.value || 0;
+            }
+            const ri = rarityInfo(inputs.rarity.value);
+            pRarity.textContent = ri.stars;
+            pRarity.style.fontSize = ri.starFontSize;
+            pRarityLabel.textContent = ri.label;
+            pImage.src = croppedDataUrl || '';
+        }
+
+        function generateCardPreview() {
+            if (!croppedDataUrl) return alert('请先上传图片');
+            updateCardText();
+            showStep('card');
+        }
+
+        // ============================================================
+        //  保存卡片（按分类存储）
+        // ============================================================
+        function saveCard() {
+            if (!croppedDataUrl) return;
+
+            // 编辑模式：更新已有卡片
+            if (editingId) {
+                const arr = currentCategory === 'character' ? characters : props;
+                const idx = arr.findIndex(c => c.id === editingId);
+                if (idx >= 0) {
+                    arr[idx].image = croppedDataUrl;
+                    arr[idx].name = inputs.name.value.trim() || '未命名';
+                    arr[idx].type = currentCategory === 'character' ? '角色' : '道具';
+                    arr[idx].skill = inputs.skill.value.trim();
+                    arr[idx].rarity = inputs.rarity.value;
+                    if (currentCategory === 'character') {
+                        arr[idx].atk = parseInt(inputs.atk.value, 10) || 0;
+                        arr[idx].hp = parseInt(inputs.hp.value, 10) || 0;
+                        arr[idx].speed = parseInt(inputs.speed.value, 10) || 10;
+                    } else {
+                        arr[idx].atk = parseInt(inputs.propAtk.value, 10) || 0;
+                        arr[idx].hp = parseInt(inputs.propHp.value, 10) || 0;
+                        arr[idx].propAtk = parseInt(inputs.propAtk.value, 10) || 0;
+                        arr[idx].propHp = parseInt(inputs.propHp.value, 10) || 0;
+                    }
+                    localStorage.setItem('doodleCharacters', JSON.stringify(characters));
+                    localStorage.setItem('doodleProps', JSON.stringify(props));
+                    renderCharGallery();
+                    renderPropGallery();
+                    alert('卡片已更新！');
+                    return;
+                }
+            }
+
+            // 新建模式
+            const card = {
+                id: Date.now(),
+                image: croppedDataUrl,
+                name: inputs.name.value.trim() || '未命名',
+                type: currentCategory === 'character' ? '角色' : '道具',
+                skill: inputs.skill.value.trim(),
+                rarity: inputs.rarity.value,
+                category: currentCategory,
+            };
+            if (currentCategory === 'character') {
+                card.atk = parseInt(inputs.atk.value, 10) || 0;
+                card.hp = parseInt(inputs.hp.value, 10) || 0;
+                card.speed = parseInt(inputs.speed.value, 10) || 10;
+                characters.unshift(card);
+                localStorage.setItem('doodleCharacters', JSON.stringify(characters));
+            } else {
+                card.atk = parseInt(inputs.propAtk.value, 10) || 0;
+                card.hp = parseInt(inputs.propHp.value, 10) || 0;
+                card.propAtk = parseInt(inputs.propAtk.value, 10) || 0;
+                card.propHp = parseInt(inputs.propHp.value, 10) || 0;
+                card.equipSlot = 'hand';
+                props.unshift(card);
+                localStorage.setItem('doodleProps', JSON.stringify(props));
+            }
+            renderCharGallery();
+            renderPropGallery();
+            alert('卡片已保存！');
+        }
+
+        function renderCharGallery() {
+            const box = document.getElementById('charGalleryBox');
+            if (!characters.length) {
+                box.innerHTML = '<div class="empty-tip">还没有角色，先制作一个吧！</div>';
+                return;
+            }
+            box.innerHTML = renderGalleryHTML(characters, 'char');
+            attachGalleryClicks(box, 'char');
+        }
+
+        function renderPropGallery() {
+            const box = document.getElementById('propGalleryBox');
+            if (!props.length) {
+                box.innerHTML = '<div class="empty-tip">还没有道具，先制作一个吧！</div>';
+                return;
+            }
+            box.innerHTML = renderGalleryHTML(props, 'prop');
+            attachGalleryClicks(box, 'prop');
+        }
+
+        function renderGalleryHTML(items, prefix) {
+            return '<div class="gallery">' + items.map(c => `
+                <div class="gallery-item" data-id="${c.id}" data-prefix="${prefix}">
+                    <div class="selected-badge">✓</div>
+                    <div class="delete-btn" data-id="${c.id}" data-prefix="${prefix}" title="删除">🗑</div>
+                    <img src="${c.image}" alt="${c.name}">
+                    <div class="g-name">${c.name}</div>
+                    <div class="g-stats">攻${c.atk} 耐${c.hp}${c.speed ? ' 速' + c.speed : ''}${c.propAtk ? ' +' + c.propAtk + '攻' : ''}</div>
+                </div>
+            `).join('') + '</div>';
+        }
+
+        function attachGalleryClicks(box, prefix) {
+            box.querySelectorAll('.gallery-item').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    if (e.target.closest('.delete-btn')) return;
+                    loadCard(parseInt(el.dataset.id, 10), prefix);
+                });
+            });
+            box.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteCard(parseInt(btn.dataset.id, 10), btn.dataset.prefix);
+                });
+            });
+        }
+
+        function loadCard(id, prefix) {
+            const arr = prefix === 'char' ? characters : props;
+            const card = arr.find(c => c.id === id);
+            if (!card) return;
+            editingId = id;
+            croppedDataUrl = card.image;
+            inputs.name.value = card.name;
+            inputs.skill.value = card.skill;
+            inputs.atk.value = card.atk;
+            inputs.hp.value = card.hp;
+            inputs.rarity.value = card.rarity;
+            if (card.speed !== undefined) inputs.speed.value = card.speed;
+            if (card.propAtk !== undefined) inputs.propAtk.value = card.propAtk;
+            if (card.propHp !== undefined) inputs.propHp.value = card.propHp;
+            currentCategory = card.category || 'character';
+            catBtns.forEach(b => b.classList.toggle('active', b.dataset.cat === currentCategory));
+            updateCardText();
+            showStep('card');
+        }
+
+        function deleteCard(id, prefix) {
+            if (!confirm('确定要删除这张卡片吗？')) return;
+            if (prefix === 'char') {
+                characters = characters.filter(c => c.id !== id);
+                localStorage.setItem('doodleCharacters', JSON.stringify(characters));
+            } else {
+                props = props.filter(c => c.id !== id);
+                localStorage.setItem('doodleProps', JSON.stringify(props));
+            }
+            // 如果删除的是当前战队中的角色或道具，清除战队配置
+            if (teamConfig) {
+                if (teamConfig.characterId === id || teamConfig.propId === id) {
+                    teamConfig = null;
+                    localStorage.removeItem('doodleTeam');
+                }
+            }
+            renderCharGallery();
+            renderPropGallery();
+            if (editingId === id) {
+                editingId = null;
+                resetAll();
+            }
+        }
+
+        // ============================================================
+        //  下载卡片（复用原有Canvas绘制）
+        // ============================================================
+        function downloadCard() {
+            drawCardToCanvas((dataUrl) => {
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = `卡片-${inputs.name.value.trim() || '未命名'}.png`;
+                a.click();
+            });
+        }
+
+        function drawCardToCanvas(callback) {
+            const W = 600, H = 920;
+            const cvs = document.createElement('canvas');
+            cvs.width = W; cvs.height = H;
+            const c = cvs.getContext('2d');
+
+            const bgGrad = c.createLinearGradient(0, 0, W, H);
+            bgGrad.addColorStop(0, '#0d0d2b');
+            bgGrad.addColorStop(0.4, '#1a0a3e');
+            bgGrad.addColorStop(1, '#0f0f35');
+            c.fillStyle = bgGrad;
+            c.beginPath(); c.roundRect(0, 0, W, H, 32); c.fill();
+
+            c.save();
+            c.beginPath(); c.roundRect(0, 0, W, H, 32); c.clip();
+            const glow1 = c.createRadialGradient(180, 120, 20, 180, 120, 350);
+            glow1.addColorStop(0, 'rgba(180,77,255,0.15)'); glow1.addColorStop(1, 'transparent');
+            c.fillStyle = glow1; c.fillRect(0, 0, W, H);
+            const glow2 = c.createRadialGradient(420, 700, 20, 420, 700, 300);
+            glow2.addColorStop(0, 'rgba(0,229,255,0.08)'); glow2.addColorStop(1, 'transparent');
+            c.fillStyle = glow2; c.fillRect(0, 0, W, H);
+            c.restore();
+
+            c.lineWidth = 8; c.strokeStyle = '#e8c547';
+            c.beginPath(); c.roundRect(6, 6, W - 12, H - 12, 28); c.stroke();
+            c.lineWidth = 2; c.strokeStyle = 'rgba(232,197,71,0.4)';
+            c.beginPath(); c.roundRect(12, 12, W - 24, H - 24, 24); c.stroke();
+
+            const nameText = inputs.name.value.trim() || '未命名';
+            c.save();
+            c.shadowColor = 'rgba(240,192,64,0.6)'; c.shadowBlur = 16;
+            c.fillStyle = '#f0c040';
+            c.font = 'bold 44px "ZCOOL KuaiLe", sans-serif';
+            c.textBaseline = 'middle';
+            c.fillText(nameText, 40, 72);
+            c.shadowBlur = 0;
+            c.fillText(nameText, 40, 72);
+            c.restore();
+
+            const type = currentCategory === 'character' ? '角色' : '道具';
+            c.save();
+            c.font = '22px "ZCOOL KuaiLe", sans-serif';
+            c.textBaseline = 'middle';
+            c.textAlign = 'center';
+            const typeW = c.measureText(type).width + 30;
+            const badgeX = W - typeW - 32, badgeY = 40, badgeH = 48;
+            c.fillStyle = 'rgba(0,229,255,0.12)';
+            c.lineWidth = 3; c.strokeStyle = '#00e5ff';
+            c.shadowColor = 'rgba(0,229,255,0.5)'; c.shadowBlur = 10;
+            c.beginPath(); c.roundRect(badgeX, badgeY, typeW, badgeH, 12); c.fill(); c.stroke();
+            c.shadowColor = 'transparent'; c.shadowBlur = 0;
+            c.fillStyle = '#00e5ff';
+            c.fillText(type, badgeX + typeW / 2, badgeY + badgeH / 2);
+            c.restore();
+
+            const imgY = 110, imgSize = W - 60;
+            const imgBgGrad = c.createRadialGradient(W/2, imgY + imgSize/2, imgSize*0.05, W/2, imgY + imgSize/2, imgSize*0.7);
+            imgBgGrad.addColorStop(0, '#1a1a40'); imgBgGrad.addColorStop(1, '#0a0a20');
+            c.fillStyle = imgBgGrad;
+            c.lineWidth = 4; c.strokeStyle = '#e8c547';
+            c.shadowColor = 'rgba(232,197,71,0.35)'; c.shadowBlur = 14;
+            c.beginPath(); c.roundRect(30, imgY, imgSize, imgSize, 18); c.fill(); c.stroke();
+            c.shadowColor = 'transparent'; c.shadowBlur = 0;
+
+            const img = new Image();
+            img.onload = () => {
+                const pad = 10;
+                c.fillStyle = '#ffffff';
+                c.fillRect(30 + pad, imgY + pad, imgSize - pad*2, imgSize - pad*2);
+                const s = Math.min(imgSize - pad*2, imgSize - pad*2);
+                const iw = img.width, ih = img.height;
+                const drawS = Math.min(s / iw, s / ih);
+                const dw = iw * drawS, dh = ih * drawS;
+                c.drawImage(img, 30 + (imgSize - dw) / 2, imgY + (imgSize - dh) / 2, dw, dh);
+
+                const holoGrad = c.createLinearGradient(30, imgY, 30 + imgSize, imgY + imgSize);
+                holoGrad.addColorStop(0.25, 'transparent');
+                holoGrad.addColorStop(0.32, 'rgba(0,229,255,0.07)');
+                holoGrad.addColorStop(0.40, 'rgba(180,77,255,0.09)');
+                holoGrad.addColorStop(0.48, 'rgba(255,45,149,0.07)');
+                holoGrad.addColorStop(0.55, 'transparent');
+                c.fillStyle = holoGrad;
+                c.fillRect(30, imgY, imgSize, imgSize);
+
+                const statY = imgY + imgSize + 65;
+                const rarity = rarityInfo(inputs.rarity.value);
+                drawStatCircleNeon(c, 100, statY, inputs.atk.value || 0, '攻击', '#ff6b35');
+                drawStatCircleNeon(c, 300, statY, rarity.stars, rarity.label, '#c878ff', rarity.starFontPx);
+                drawStatCircleNeon(c, 500, statY, inputs.hp.value || 0, '耐久', '#39ff14');
+
+                const skillY = statY + 85;
+                const skillH = H - skillY - 40;
+                c.fillStyle = 'rgba(20,20,50,0.88)';
+                c.lineWidth = 2; c.strokeStyle = 'rgba(232,197,71,0.35)';
+                c.beginPath(); c.roundRect(30, skillY, W - 60, skillH, 14); c.fill(); c.stroke();
+
+                c.save();
+                c.shadowColor = 'rgba(77,201,246,0.6)'; c.shadowBlur = 10;
+                c.fillStyle = '#4dc9f6';
+                c.font = '22px "ZCOOL KuaiLe", sans-serif';
+                c.fillText('技能 / 效果', 52, skillY + 30);
+                c.restore();
+
+                c.fillStyle = '#d0d0e8';
+                c.font = '26px "ZCOOL KuaiLe", sans-serif';
+                wrapText(c, inputs.skill.value.trim() || '暂无描述', 52, skillY + 60, W - 104, 34);
+
+                drawCornerOrnament(c, 24, 24, 1);
+                drawCornerOrnament(c, W - 24, 24, 2);
+                drawCornerOrnament(c, 24, H - 24, 3);
+                drawCornerOrnament(c, W - 24, H - 24, 4);
+
+                callback(cvs.toDataURL('image/png'));
+            };
+            img.src = croppedDataUrl;
+        }
+
+        function drawCornerOrnament(c, cx, cy, rot) {
+            c.save();
+            c.translate(cx, cy);
+            c.rotate((rot - 1) * Math.PI / 2);
+            c.strokeStyle = 'rgba(232,197,71,0.5)';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.moveTo(0, -10); c.lineTo(6, 0); c.lineTo(0, 10); c.lineTo(-6, 0);
+            c.closePath(); c.stroke();
+            c.fillStyle = 'rgba(240,192,64,0.2)'; c.fill();
+            c.restore();
+        }
+
+        function drawStatCircleNeon(c, x, y, val, label, accentColor, fontSizePx) {
+            const r = 42;
+            c.save();
+            c.shadowColor = accentColor; c.shadowBlur = 14;
+            c.lineWidth = 3; c.strokeStyle = '#e8c547';
+            c.fillStyle = '#0d0d2b';
+            c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke();
+            c.restore();
+            const innerGrad = c.createRadialGradient(x - r*0.3, y - r*0.3, r*0.1, x, y, r);
+            innerGrad.addColorStop(0, 'rgba(255,255,255,0.08)');
+            innerGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            c.fillStyle = innerGrad;
+            c.beginPath(); c.arc(x, y, r - 2, 0, Math.PI * 2); c.fill();
+            c.save();
+            const fSize = fontSizePx || 28;
+            c.shadowColor = accentColor; c.shadowBlur = 8;
+            c.fillStyle = accentColor;
+            c.font = 'bold ' + fSize + 'px "ZCOOL KuaiLe", sans-serif';
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText(String(val), x, y);
+            c.shadowBlur = 0;
+            c.fillText(String(val), x, y);
+            c.restore();
+            c.fillStyle = '#a0a0c0';
+            c.font = '18px "ZCOOL KuaiLe", sans-serif';
+            c.fillText(label, x, y + r + 22);
+        }
+
+        function wrapText(c, text, x, y, maxWidth, lineHeight) {
+            const words = text.split('');
+            let line = '';
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n];
+                const metrics = c.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    c.fillText(line, x, y);
+                    line = words[n];
+                    y += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            c.fillText(line, x, y);
+        }
+
+        // ============================================================
+        //  组建战队
+        // ============================================================
+        let selectedCharId = null;
+        let selectedPropId = null;
+
+        function renderTeamSelect() {
+            const charBox = document.getElementById('teamCharSelect');
+            const propBox = document.getElementById('teamPropSelect');
+
+            if (!characters.length) {
+                charBox.innerHTML = '<div class="empty-tip">还没有角色，去「制作卡片」创建吧！</div>';
+            } else {
+                charBox.innerHTML = renderGalleryHTML(characters, 'team-char');
+                charBox.querySelectorAll('.gallery-item').forEach(el => {
+                    el.addEventListener('click', () => {
+                        charBox.querySelectorAll('.gallery-item').forEach(i => i.classList.remove('selected'));
+                        el.classList.add('selected');
+                        selectedCharId = parseInt(el.dataset.id, 10);
+                        updateTeamPreview();
+                    });
+                });
+            }
+
+            if (!props.length) {
+                propBox.innerHTML = '<div class="empty-tip">还没有道具，去「制作卡片」创建吧！</div>';
+            } else {
+                propBox.innerHTML = renderGalleryHTML(props, 'team-prop');
+                propBox.querySelectorAll('.gallery-item').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const id = parseInt(el.dataset.id, 10);
+                        if (selectedPropId === id) {
+                            selectedPropId = null;
+                            el.classList.remove('selected');
+                        } else {
+                            propBox.querySelectorAll('.gallery-item').forEach(i => i.classList.remove('selected'));
+                            el.classList.add('selected');
+                            selectedPropId = id;
+                        }
+                        updateTeamPreview();
+                    });
+                });
+            }
+
+            // 恢复已保存的选择
+            if (teamConfig) {
+                selectedCharId = teamConfig.characterId;
+                selectedPropId = teamConfig.propId;
+                const charEl = charBox.querySelector(`[data-id="${selectedCharId}"]`);
+                if (charEl) charEl.classList.add('selected');
+                if (selectedPropId) {
+                    const propEl = propBox.querySelector(`[data-id="${selectedPropId}"]`);
+                    if (propEl) propEl.classList.add('selected');
+                }
+                updateTeamPreview();
+            }
+        }
+
+        function updateTeamPreview() {
+            const canvas = document.getElementById('teamPreviewCanvas');
+            const c = canvas.getContext('2d');
+            const char = characters.find(c => c.id === selectedCharId);
+
+            // 清空画布，画深色背景
+            c.fillStyle = '#0a0a1a';
+            c.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (!char) {
+                document.getElementById('teamPreviewName').textContent = '请选择角色';
+                document.getElementById('teamPreviewStats').textContent = '--';
+                document.getElementById('btnSaveTeam').disabled = true;
+                document.getElementById('btnGoArena').disabled = true;
+                return;
+            }
+
+            const prop = props.find(p => p.id === selectedPropId);
+
+            // 画角色（居中偏左，带白底）
+            const charImg = new Image();
+            charImg.onload = () => {
+                const cx = canvas.width * 0.45;
+                const cy = canvas.height * 0.55;
+                const scale = Math.min(140 / charImg.width, 140 / charImg.height);
+                const cw = charImg.width * scale;
+                const ch = charImg.height * scale;
+
+                // 先画白色背景底（让透明角色能看清）
+                const pad = 8;
+                c.fillStyle = '#ffffff';
+                c.beginPath();
+                c.roundRect(cx - cw/2 - pad, cy - ch/2 - pad, cw + pad*2, ch + pad*2, 12);
+                c.fill();
+                // 白底边框
+                c.strokeStyle = 'rgba(232,197,71,0.5)';
+                c.lineWidth = 2;
+                c.stroke();
+
+                // 再画角色
+                c.drawImage(charImg, cx - cw/2, cy - ch/2, cw, ch);
+
+                // 画道具（固定在角色右侧 = 手持位置，透明底）
+                if (prop) {
+                    const propImg = new Image();
+                    propImg.onload = () => {
+                        const pScale = Math.min(70 / propImg.width, 70 / propImg.height);
+                        const pw = propImg.width * pScale;
+                        const ph = propImg.height * pScale;
+                        // 固定在角色右侧（手持位置）
+                        const px = cx + cw * 0.25;
+                        const py = cy + ch * 0.1;
+                        // 稍微旋转一点角度，像拿着武器
+                        c.save();
+                        c.translate(px, py);
+                        c.rotate(-0.3);
+                        c.drawImage(propImg, -pw/2, -ph/2, pw, ph);
+                        c.restore();
+                    };
+                    propImg.src = prop.image;
+                }
+            };
+            charImg.src = char.image;
+
+            const totalAtk = char.atk + (prop ? prop.propAtk : 0);
+            const totalHp = char.hp + (prop ? prop.propHp : 0);
+            document.getElementById('teamPreviewName').textContent = char.name + (prop ? ' · ' + prop.name : '');
+            document.getElementById('teamPreviewStats').innerHTML = `攻 ${totalAtk} | 耐 ${totalHp} | 速 ${char.speed}`;
+            document.getElementById('btnSaveTeam').disabled = false;
+            document.getElementById('btnGoArena').disabled = false;
+        }
+
+        document.getElementById('btnSaveTeam').addEventListener('click', () => {
+            teamConfig = {
+                characterId: selectedCharId,
+                propId: selectedPropId,
+                timestamp: Date.now(),
+            };
+            localStorage.setItem('doodleTeam', JSON.stringify(teamConfig));
+            alert('战队配置已保存！');
+        });
+
+        document.getElementById('btnGoArena').addEventListener('click', () => {
+            navTabs.forEach(t => t.classList.remove('active'));
+            document.querySelector('[data-tab="arena"]').classList.add('active');
+            Object.values(views).forEach(v => v.classList.remove('active'));
+            views.arena.classList.add('active');
+            initArena();
+        });
+
+        document.getElementById('btnModalArena').addEventListener('click', () => {
+            document.getElementById('resultModal').classList.remove('active');
+            initArena();
+        });
+
+        document.getElementById('btnModalTeam').addEventListener('click', () => {
+            document.getElementById('resultModal').classList.remove('active');
+            navTabs.forEach(t => t.classList.remove('active'));
+            document.querySelector('[data-tab="team"]').classList.add('active');
+            Object.values(views).forEach(v => v.classList.remove('active'));
+            views.team.classList.add('active');
+            renderTeamSelect();
+        });
+
+        // ============================================================
+        //  AI对手生成：程序化绘制简笔小人
+        // ============================================================
+        function generateEnemy() {
+            const W = 512, H = 512;
+            const cvs = document.createElement('canvas');
+            cvs.width = W; cvs.height = H;
+            const c = cvs.getContext('2d');
+
+            // 白色背景（后续抠图用）
+            c.fillStyle = '#ffffff';
+            c.fillRect(0, 0, W, H);
+
+            // 随机种子
+            const seed = Date.now() + Math.random() * 10000;
+            const rand = seededRandom(seed);
+
+            // 配色主题
+            const palettes = [
+                ['#e74c3c', '#c0392b', '#f39c12'], // 火焰
+                ['#3498db', '#2980b9', '#9b59b6'], // 寒冰
+                ['#2ecc71', '#27ae60', '#f1c40f'], // 自然
+                ['#9b59b6', '#8e44ad', '#e67e22'], // 暗影
+                ['#1abc9c', '#16a085', '#ecf0f1'], // 圣光
+                ['#e67e22', '#d35400', '#f39c12'], // 沙漠
+            ];
+            const palette = palettes[Math.floor(rand() * palettes.length)];
+            const skinColor = '#f5d0b5';
+            const outlineColor = '#2c3e50';
+
+            const cx = W / 2, cy = H * 0.55;
+            const headR = 50 + rand() * 20;
+
+            // 身体
+            const bodyW = 50 + rand() * 20;
+            const bodyH = 70 + rand() * 30;
+            c.fillStyle = palette[0];
+            c.strokeStyle = outlineColor;
+            c.lineWidth = 4;
+            roundRect(c, cx - bodyW/2, cy + headR * 0.6, bodyW, bodyH, 10);
+            c.fill(); c.stroke();
+
+            // 头
+            c.fillStyle = skinColor;
+            c.beginPath(); c.arc(cx, cy - headR * 0.3, headR, 0, Math.PI * 2); c.fill(); c.stroke();
+
+            // 眼睛
+            c.fillStyle = outlineColor;
+            const eyeOffset = headR * 0.35;
+            const eyeY = cy - headR * 0.3 - 5;
+            c.beginPath(); c.arc(cx - eyeOffset, eyeY, 5, 0, Math.PI * 2); c.fill();
+            c.beginPath(); c.arc(cx + eyeOffset, eyeY, 5, 0, Math.PI * 2); c.fill();
+
+            // 嘴巴（简单弧线或直线）
+            c.beginPath();
+            c.arc(cx, eyeY + 20, 10, 0.1 * Math.PI, 0.9 * Math.PI);
+            c.stroke();
+
+            // 腿
+            c.lineWidth = 6;
+            c.strokeStyle = outlineColor;
+            c.beginPath();
+            c.moveTo(cx - 15, cy + headR * 0.6 + bodyH);
+            c.lineTo(cx - 20, cy + headR * 0.6 + bodyH + 50);
+            c.stroke();
+            c.beginPath();
+            c.moveTo(cx + 15, cy + headR * 0.6 + bodyH);
+            c.lineTo(cx + 20, cy + headR * 0.6 + bodyH + 50);
+            c.stroke();
+
+            // 鞋子
+            c.fillStyle = palette[1];
+            c.beginPath(); c.ellipse(cx - 22, cy + headR * 0.6 + bodyH + 52, 15, 8, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+            c.beginPath(); c.ellipse(cx + 22, cy + headR * 0.6 + bodyH + 52, 15, 8, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+
+            // 左手（空着）
+            c.lineWidth = 5;
+            c.beginPath();
+            c.moveTo(cx - bodyW/2, cy + headR * 0.6 + 15);
+            c.lineTo(cx - bodyW/2 - 30, cy + headR * 0.6 + 40);
+            c.stroke();
+            c.beginPath(); c.arc(cx - bodyW/2 - 33, cy + headR * 0.6 + 42, 8, 0, Math.PI * 2); c.fill(); c.stroke();
+
+            // 右手（持武器）
+            c.beginPath();
+            c.moveTo(cx + bodyW/2, cy + headR * 0.6 + 15);
+            c.lineTo(cx + bodyW/2 + 25, cy + headR * 0.6 + 35);
+            c.stroke();
+            c.beginPath(); c.arc(cx + bodyW/2 + 28, cy + headR * 0.6 + 37, 8, 0, Math.PI * 2); c.fill(); c.stroke();
+
+            // 武器
+            const weaponType = Math.floor(rand() * 4); // 0剑 1矛 2锤 3弓
+            drawWeapon(c, cx + bodyW/2 + 28, cy + headR * 0.6 + 37, weaponType, palette[2], outlineColor);
+
+            // 装饰：头带/帽子
+            if (rand() > 0.5) {
+                c.fillStyle = palette[1];
+                c.beginPath();
+                c.rect(cx - headR - 5, cy - headR * 0.3 - 15, headR * 2 + 10, 12);
+                c.fill(); c.stroke();
+            }
+
+            // 转成透明背景（简单白色去除）
+            const imgData = c.getImageData(0, 0, W, H);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+                const r = d[i], g = d[i+1], b = d[i+2];
+                // 接近白色则透明
+                if (r > 245 && g > 245 && b > 245) {
+                    d[i+3] = 0;
+                }
+            }
+            c.putImageData(imgData, 0, 0);
+
+            const weaponNames = ['剑士', '枪兵', '锤手', '弓手'];
+            const adjectives = ['狂野', '凶暴', '神秘', '暗影', '钢铁', '烈焰', '冰霜', '雷霆'];
+            const nouns = ['斗士', '战士', '武士', '游侠', '骑士', '刺客'];
+
+            return {
+                image: cvs.toDataURL('image/png'),
+                name: adjectives[Math.floor(rand() * adjectives.length)] + weaponNames[weaponType],
+                atk: 8 + Math.floor(rand() * 12),
+                hp: 25 + Math.floor(rand() * 25),
+                speed: 5 + Math.floor(rand() * 15),
+            };
+        }
+
+        function drawWeapon(c, handX, handY, type, color, outline) {
+            c.save();
+            c.translate(handX, handY);
+            c.rotate(-0.5); // 武器角度
+            c.fillStyle = color;
+            c.strokeStyle = outline;
+            c.lineWidth = 3;
+
+            if (type === 0) { // 剑
+                c.fillStyle = '#bdc3c7'; // 剑身银灰
+                c.beginPath(); c.moveTo(0, -5); c.lineTo(0, -60); c.lineTo(8, -60); c.lineTo(8, -5); c.closePath(); c.fill(); c.stroke();
+                c.fillStyle = '#8e44ad'; // 剑柄
+                c.fillRect(-2, -5, 12, 15); c.strokeRect(-2, -5, 12, 15);
+                c.fillStyle = '#f1c40f'; // 护手
+                c.fillRect(-8, -8, 24, 4); c.strokeRect(-8, -8, 24, 4);
+            } else if (type === 1) { // 矛
+                c.fillStyle = '#95a5a6';
+                c.beginPath(); c.moveTo(3, -5); c.lineTo(0, -80); c.lineTo(6, -80); c.lineTo(3, -5); c.closePath(); c.fill(); c.stroke();
+                c.fillStyle = '#8e44ad';
+                c.fillRect(0, -5, 6, 20); c.strokeRect(0, -5, 6, 20);
+            } else if (type === 2) { // 锤
+                c.fillStyle = '#7f8c8d';
+                c.fillRect(0, -5, 8, 30); c.strokeRect(0, -5, 8, 30);
+                c.fillStyle = '#2c3e50';
+                c.beginPath(); c.roundRect(-12, -25, 32, 20, 4); c.fill(); c.stroke();
+            } else if (type === 3) { // 弓
+                c.strokeStyle = '#8e44ad';
+                c.lineWidth = 4;
+                c.beginPath(); c.arc(0, -20, 25, -Math.PI/2, Math.PI/2); c.stroke();
+                c.strokeStyle = '#f1c40f';
+                c.lineWidth = 2;
+                c.beginPath(); c.moveTo(0, -45); c.lineTo(0, 5); c.stroke();
+            }
+            c.restore();
+        }
+
+        function roundRect(c, x, y, w, h, r) {
+            c.beginPath();
+            c.moveTo(x + r, y);
+            c.lineTo(x + w - r, y);
+            c.quadraticCurveTo(x + w, y, x + w, y + r);
+            c.lineTo(x + w, y + h - r);
+            c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            c.lineTo(x + r, y + h);
+            c.quadraticCurveTo(x, y + h, x, y + h - r);
+            c.lineTo(x, y + r);
+            c.quadraticCurveTo(x, y, x + r, y);
+            c.closePath();
+        }
+
+        function seededRandom(seed) {
+            let s = seed;
+            return function() {
+                s = (s * 16807 + 0) % 2147483647;
+                return (s - 1) / 2147483646;
+            };
+        }
+
+        // ============================================================
+        //  角斗场 - 战斗系统
+        // ============================================================
+        let battleCtx = null;
+        let battleCanvas = null;
+        let playerUnit = null;
+        let enemyUnit = null;
+        let particles = [];
+        let battleAnimId = null;
+        let turnState = 'idle'; // idle | playerTurn | enemyTurn | animating | ended
+        let skillCooldown = 0;
+
+        function initArena() {
+            const noTeam = document.getElementById('arenaNoTeam');
+            const battle = document.getElementById('arenaBattle');
+
+            if (!teamConfig || !characters.find(c => c.id === teamConfig.characterId)) {
+                noTeam.style.display = 'block';
+                battle.style.display = 'none';
+                return;
+            }
+
+            noTeam.style.display = 'none';
+            battle.style.display = 'block';
+            startBattle();
+        }
+
+        function startBattle() {
+            battleCanvas = document.getElementById('battleCanvas');
+            battleCtx = battleCanvas.getContext('2d');
+
+            // 适配移动端：调整canvas实际分辨率
+            const rect = battleCanvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            battleCanvas.width = rect.width * dpr;
+            battleCanvas.height = rect.height * dpr;
+            battleCtx.scale(dpr, dpr);
+
+            const char = characters.find(c => c.id === teamConfig.characterId);
+            const prop = props.find(p => p.id === teamConfig.propId);
+            const enemy = generateEnemy();
+
+            playerUnit = {
+                name: char.name,
+                image: char.image,
+                propImage: prop ? prop.image : null,
+                maxHp: char.hp + (prop ? prop.propHp : 0),
+                hp: char.hp + (prop ? prop.propHp : 0),
+                atk: char.atk + (prop ? prop.propAtk : 0),
+                speed: char.speed,
+                isDefending: false,
+                baseX: rect.width * 0.25,
+                baseY: rect.height * 0.65,
+                x: rect.width * 0.25,
+                y: rect.height * 0.65,
+                state: 'idle',
+                stateTimer: 0,
+                flip: false,
+            };
+
+            enemyUnit = {
+                name: enemy.name,
+                image: enemy.image,
+                maxHp: enemy.hp,
+                hp: enemy.hp,
+                atk: enemy.atk,
+                speed: enemy.speed,
+                isDefending: false,
+                baseX: rect.width * 0.75,
+                baseY: rect.height * 0.65,
+                x: rect.width * 0.75,
+                y: rect.height * 0.65,
+                state: 'idle',
+                stateTimer: 0,
+                flip: true,
+            };
+
+            particles = [];
+            turnState = 'idle';
+            skillCooldown = 0;
+
+            // 预加载图片（避免动画循环中每帧创建Image）
+            playerUnit.imgObj = new Image();
+            playerUnit.imgObj.src = playerUnit.image;
+            enemyUnit.imgObj = new Image();
+            enemyUnit.imgObj.src = enemyUnit.image;
+            if (playerUnit.propImage) {
+                playerUnit.propImgObj = new Image();
+                playerUnit.propImgObj.src = playerUnit.propImage;
+            }
+
+            document.getElementById('playerName').textContent = playerUnit.name;
+            document.getElementById('enemyName').textContent = enemyUnit.name;
+            updateHpBars();
+
+            const log = document.getElementById('battleLog');
+            log.innerHTML = `<div class="log-info">⚔️ ${playerUnit.name} VS ${enemyUnit.name}</div>`;
+            log.innerHTML += `<div class="log-info">💡 战斗开始！</div>`;
+
+            setBattleActions(true);
+
+            // 先手判定
+            setTimeout(() => {
+                if (playerUnit.speed >= enemyUnit.speed) {
+                    log.innerHTML += `<div class="log-info">⚡ ${playerUnit.name} 速度更快，先手出击！</div>`;
+                    turnState = 'playerTurn';
+                } else {
+                    log.innerHTML += `<div class="log-info">⚡ ${enemyUnit.name} 速度更快，抢先攻击！</div>`;
+                    turnState = 'enemyTurn';
+                    setTimeout(enemyAction, 800);
+                }
+                scrollLog();
+            }, 500);
+
+            // 启动动画循环
+            if (battleAnimId) cancelAnimationFrame(battleAnimId);
+            lastTime = performance.now();
+            battleLoop(lastTime);
+        }
+
+        let lastTime = 0;
+
+        function battleLoop(time) {
+            const dt = Math.min((time - lastTime) / 1000, 0.05);
+            lastTime = time;
+
+            updateBattle(dt);
+            drawBattle();
+
+            battleAnimId = requestAnimationFrame(battleLoop);
+        }
+
+        function updateBattle(dt) {
+            // 更新单位状态
+            [playerUnit, enemyUnit].forEach(u => {
+                if (!u) return;
+                u.stateTimer += dt;
+
+                switch (u.state) {
+                    case 'idle':
+                        u.y = u.baseY + Math.sin(performance.now() / 400) * 3;
+                        break;
+                    case 'attack':
+                        {
+                            const t = Math.min(u.stateTimer / 0.4, 1);
+                            const dir = u.flip ? -1 : 1;
+                            // 前移 → 回归
+                            if (t < 0.5) {
+                                const p = t * 2;
+                                u.x = u.baseX + dir * (1 - Math.cos(p * Math.PI / 2)) * 80;
+                            } else {
+                                const p = (t - 0.5) * 2;
+                                u.x = u.baseX + dir * Math.cos(p * Math.PI / 2) * 80;
+                            }
+                            if (t >= 1) {
+                                u.state = 'idle';
+                                u.x = u.baseX;
+                                u.stateTimer = 0;
+                            }
+                        }
+                        break;
+                    case 'hit':
+                        {
+                            const t = Math.min(u.stateTimer / 0.3, 1);
+                            const dir = u.flip ? 1 : -1;
+                            u.x = u.baseX + dir * Math.sin(t * Math.PI) * 20;
+                            if (t >= 1) {
+                                u.state = 'idle';
+                                u.x = u.baseX;
+                                u.stateTimer = 0;
+                            }
+                        }
+                        break;
+                    case 'defend':
+                        if (u.stateTimer >= 0.6) {
+                            u.state = 'idle';
+                            u.stateTimer = 0;
+                        }
+                        break;
+                    case 'dead':
+                        {
+                            const t = Math.min(u.stateTimer / 0.8, 1);
+                            u.y = u.baseY + t * 30;
+                            u.opacity = 1 - t * 0.5;
+                        }
+                        break;
+                }
+            });
+
+            // 更新粒子/特效
+            particles = particles.filter(p => {
+                p.life -= dt;
+                switch (p.type) {
+                    case 'spark':
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+                        p.vy += 400 * dt;
+                        p.size *= 0.95;
+                        break;
+                    case 'slash':
+                        // 刀光固定位置，只衰减
+                        break;
+                    case 'shield':
+                        p.pulse = Math.sin(performance.now() / 80) * 0.15 + 0.85;
+                        break;
+                    case 'energy':
+                        {
+                            const progress = 1 - p.life / p.maxLife;
+                            p.x = p.x + (p.tx - p.x) * 0.12;
+                            p.y = p.y + (p.ty - p.y) * 0.12;
+                            p.trail = p.trail || [];
+                            p.trail.push({ x: p.x, y: p.y });
+                            if (p.trail.length > 10) p.trail.shift();
+                        }
+                        break;
+                    case 'shockwave':
+                        p.radius = p.maxRadius * (1 - p.life / p.maxLife);
+                        break;
+                    case 'text':
+                        p.y += p.vy * dt;
+                        p.size *= 0.995;
+                        break;
+                }
+                return p.life > 0;
+            });
+
+            // 更新技能冷却
+            if (skillCooldown > 0 && turnState === 'playerTurn') {
+                skillCooldown -= dt;
+            }
+        }
+
+        function drawBattle() {
+            const c = battleCtx;
+            const W = battleCanvas.width / (window.devicePixelRatio || 1);
+            const H = battleCanvas.height / (window.devicePixelRatio || 1);
+
+            // 天空背景
+            const skyGrad = c.createLinearGradient(0, 0, 0, H);
+            skyGrad.addColorStop(0, '#87CEEB');
+            skyGrad.addColorStop(0.5, '#E0F6FF');
+            skyGrad.addColorStop(1, '#90EE90');
+            c.fillStyle = skyGrad;
+            c.fillRect(0, 0, W, H);
+
+            // 云朵
+            c.fillStyle = 'rgba(255,255,255,0.7)';
+            drawCloud(c, 80, 50, 30);
+            drawCloud(c, W - 120, 80, 25);
+            drawCloud(c, W / 2, 40, 20);
+
+            // 地面
+            c.fillStyle = '#7cb342';
+            c.fillRect(0, H * 0.75, W, H * 0.25);
+            c.fillStyle = '#558b2f';
+            c.fillRect(0, H * 0.75, W, 6);
+
+            // 画单位
+            drawUnit(c, playerUnit);
+            drawUnit(c, enemyUnit);
+
+            // 画粒子/特效
+            particles.forEach(p => {
+                switch (p.type) {
+                    case 'spark':
+                        c.globalAlpha = Math.max(0, p.life);
+                        c.fillStyle = p.color;
+                        c.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
+                        break;
+                    case 'slash':
+                        {
+                            const alpha = Math.max(0, p.life / 0.18);
+                            c.save();
+                            c.globalAlpha = alpha;
+                            c.strokeStyle = p.color;
+                            c.lineWidth = p.width || 3;
+                            c.shadowColor = p.color;
+                            c.shadowBlur = 12;
+                            c.lineCap = 'round';
+                            c.beginPath();
+                            const mx = (p.x + p.tx) / 2;
+                            const my = (p.y + p.ty) / 2 - 40;
+                            c.moveTo(p.x, p.y);
+                            c.quadraticCurveTo(mx, my, p.tx, p.ty);
+                            c.stroke();
+                            c.restore();
+                        }
+                        break;
+                    case 'shield':
+                        {
+                            const alpha = Math.max(0, p.life / p.maxLife);
+                            c.save();
+                            c.globalAlpha = alpha * 0.35;
+                            c.fillStyle = p.color;
+                            c.beginPath();
+                            c.arc(p.x, p.y, p.radius, Math.PI, 0);
+                            c.closePath();
+                            c.fill();
+                            // 内层光纹
+                            c.globalAlpha = alpha * 0.5 * (p.pulse || 1);
+                            c.strokeStyle = '#ffffff';
+                            c.lineWidth = 2;
+                            c.beginPath();
+                            c.arc(p.x, p.y, p.radius * 0.75, Math.PI, 0);
+                            c.stroke();
+                            // 底部高光线
+                            c.globalAlpha = alpha * 0.6;
+                            c.strokeStyle = p.color;
+                            c.lineWidth = 3;
+                            c.beginPath();
+                            c.arc(p.x, p.y, p.radius, Math.PI, 0);
+                            c.stroke();
+                            c.restore();
+                        }
+                        break;
+                    case 'energy':
+                        {
+                            c.save();
+                            // 尾迹
+                            if (p.trail) {
+                                p.trail.forEach((t, i) => {
+                                    const trailAlpha = (i / p.trail.length) * 0.4;
+                                    c.globalAlpha = trailAlpha;
+                                    c.fillStyle = p.color;
+                                    const r = p.radius * 0.4 * (i / p.trail.length);
+                                    c.beginPath(); c.arc(t.x, t.y, Math.max(1, r), 0, Math.PI * 2); c.fill();
+                                });
+                            }
+                            // 能量球核心
+                            c.globalAlpha = 1;
+                            c.shadowColor = p.color;
+                            c.shadowBlur = 20;
+                            c.fillStyle = '#ffffff';
+                            c.beginPath(); c.arc(p.x, p.y, p.radius * 0.4, 0, Math.PI * 2); c.fill();
+                            c.fillStyle = p.color;
+                            c.beginPath(); c.arc(p.x, p.y, p.radius, 0, Math.PI * 2); c.fill();
+                            c.restore();
+                        }
+                        break;
+                    case 'shockwave':
+                        {
+                            const alpha = Math.max(0, p.life / p.maxLife);
+                            c.save();
+                            c.globalAlpha = alpha * 0.7;
+                            c.strokeStyle = p.color;
+                            c.lineWidth = 4;
+                            c.shadowColor = p.color;
+                            c.shadowBlur = 10;
+                            c.beginPath(); c.arc(p.x, p.y, p.radius, 0, Math.PI * 2); c.stroke();
+                            // 内圈
+                            c.globalAlpha = alpha * 0.3;
+                            c.lineWidth = 2;
+                            c.beginPath(); c.arc(p.x, p.y, p.radius * 0.6, 0, Math.PI * 2); c.stroke();
+                            c.restore();
+                        }
+                        break;
+                    case 'text':
+                        {
+                            const alpha = Math.max(0, p.life / p.maxLife);
+                            c.save();
+                            c.globalAlpha = alpha;
+                            c.fillStyle = p.color;
+                            c.font = `bold ${Math.round(p.size)}px "ZCOOL KuaiLe", sans-serif`;
+                            c.textAlign = 'center';
+                            c.textBaseline = 'middle';
+                            c.shadowColor = 'rgba(0,0,0,0.6)';
+                            c.shadowBlur = 4;
+                            c.fillText(p.text, p.x, p.y);
+                            c.restore();
+                        }
+                        break;
+                }
+            });
+            c.globalAlpha = 1;
+        }
+
+        function drawCloud(c, x, y, r) {
+            c.beginPath();
+            c.arc(x, y, r, 0, Math.PI * 2);
+            c.arc(x + r * 0.8, y - r * 0.3, r * 0.9, 0, Math.PI * 2);
+            c.arc(x + r * 1.5, y, r * 0.8, 0, Math.PI * 2);
+            c.fill();
+        }
+
+        function drawUnit(c, u) {
+            if (!u) return;
+            c.save();
+            c.globalAlpha = u.opacity !== undefined ? u.opacity : 1;
+
+            const imgSize = 100;
+            const x = u.x - imgSize / 2;
+            const y = u.y - imgSize;
+
+            // 防御光效
+            if (u.isDefending && u.state !== 'dead') {
+                c.strokeStyle = 'rgba(52, 152, 219, 0.5)';
+                c.lineWidth = 3;
+                c.beginPath(); c.arc(u.x, u.y - imgSize/2, imgSize * 0.7, 0, Math.PI * 2); c.stroke();
+                c.fillStyle = 'rgba(52, 152, 219, 0.1)';
+                c.fill();
+            }
+
+            // 命中闪烁（红色）
+            if (u.state === 'hit') {
+                c.filter = 'brightness(1.8) sepia(1) hue-rotate(-50deg)';
+            }
+
+            // 死亡旋转
+            if (u.state === 'dead') {
+                c.translate(u.x, u.y - imgSize/2);
+                c.rotate(Math.min(u.stateTimer / 0.8, 1) * Math.PI / 2);
+                c.translate(-u.x, -(u.y - imgSize/2));
+            }
+
+            // 使用预加载的Image对象
+            if (u.imgObj && u.imgObj.complete) {
+                c.drawImage(u.imgObj, x, y, imgSize, imgSize);
+            }
+
+            // 道具（玩家专属，固定在右侧手持位置）
+            if (u.propImgObj && u.propImgObj.complete && u === playerUnit) {
+                const pw = 45, ph = 45;
+                const px = u.x + imgSize * 0.25;
+                const py = u.y - imgSize * 0.6;
+                c.save();
+                c.translate(px, py);
+                c.rotate(-0.4);
+                c.drawImage(u.propImgObj, -pw/2, -ph/2, pw, ph);
+                c.restore();
+            }
+
+            c.filter = 'none';
+            c.restore();
+
+            // 名字标签
+            c.fillStyle = '#333';
+            c.font = 'bold 14px "ZCOOL KuaiLe", sans-serif';
+            c.textAlign = 'center';
+            c.fillText(u.name, u.x, u.y + 20);
+        }
+
+        // ============================================================
+        //  战斗操作
+        // ============================================================
+        document.getElementById('btnAttack').addEventListener('click', () => playerAction('attack'));
+        document.getElementById('btnDefend').addEventListener('click', () => playerAction('defend'));
+        document.getElementById('btnSkill').addEventListener('click', () => playerAction('skill'));
+
+        function playerAction(action) {
+            if (turnState !== 'playerTurn') return;
+            turnState = 'animating';
+            setBattleActions(false);
+
+            const log = document.getElementById('battleLog');
+
+            if (action === 'attack') {
+                playerUnit.state = 'attack';
+                playerUnit.stateTimer = 0;
+                // 攻击开始时的刀光
+                setTimeout(() => spawnSlash(playerUnit, enemyUnit, '#ffffff'), 100);
+                setTimeout(() => {
+                    // 命中特效
+                    const dmg = calcDamage(playerUnit, enemyUnit, 1.0);
+                    spawnParticles(enemyUnit.x, enemyUnit.y - 50, 10, '#e74c3c');
+                    spawnDamageText(enemyUnit.x, enemyUnit.y - 90, `-${dmg}`, '#e74c3c');
+                    screenShake();
+                    enemyUnit.hp = Math.max(0, enemyUnit.hp - dmg);
+                    enemyUnit.state = 'hit';
+                    enemyUnit.stateTimer = 0;
+                    log.innerHTML += `<div><span class="log-turn">【${playerUnit.name}】</span> 普通攻击，造成 <span class="log-damage">${dmg}</span> 点伤害！</div>`;
+                    updateHpBars();
+                    scrollLog();
+                    checkBattleEnd(() => {
+                        turnState = 'enemyTurn';
+                        setTimeout(enemyAction, 600);
+                    });
+                }, 350);
+            } else if (action === 'defend') {
+                playerUnit.isDefending = true;
+                playerUnit.state = 'defend';
+                playerUnit.stateTimer = 0;
+                spawnShield(playerUnit, '#3498db');
+                log.innerHTML += `<div><span class="log-turn">【${playerUnit.name}】</span> 摆出<span class="log-info">防御姿态</span>，受到伤害减半！</div>`;
+                scrollLog();
+                turnState = 'enemyTurn';
+                setTimeout(enemyAction, 800);
+            } else if (action === 'skill') {
+                if (skillCooldown > 0) {
+                    log.innerHTML += `<div><span class="log-info">技能还在冷却中（${Math.ceil(skillCooldown)}秒）</span></div>`;
+                    scrollLog();
+                    turnState = 'playerTurn';
+                    setBattleActions(true);
+                    return;
+                }
+                playerUnit.state = 'attack';
+                playerUnit.stateTimer = 0;
+                // 蓄力光效
+                setTimeout(() => spawnShield(playerUnit, '#f1c40f'), 50);
+                // 发射能量球
+                setTimeout(() => spawnEnergy(playerUnit, enemyUnit, '#ff6b35'), 150);
+                setTimeout(() => {
+                    // 命中爆炸
+                    const dmg = calcDamage(playerUnit, enemyUnit, 1.5);
+                    spawnShockwave(enemyUnit.x, enemyUnit.y - 50, '#ff6b35');
+                    spawnParticles(enemyUnit.x, enemyUnit.y - 50, 18, '#ff6b35');
+                    spawnDamageText(enemyUnit.x, enemyUnit.y - 100, `-${dmg}`, '#ff6b35');
+                    screenShake();
+                    enemyUnit.hp = Math.max(0, enemyUnit.hp - dmg);
+                    enemyUnit.state = 'hit';
+                    enemyUnit.stateTimer = 0;
+                    skillCooldown = 3;
+                    log.innerHTML += `<div><span class="log-turn">【${playerUnit.name}】</span> 释放<span class="log-damage">技能</span>！造成 <span class="log-damage">${dmg}</span> 点巨额伤害！</div>`;
+                    updateHpBars();
+                    scrollLog();
+                    checkBattleEnd(() => {
+                        turnState = 'enemyTurn';
+                        setTimeout(enemyAction, 600);
+                    });
+                }, 650);
+            }
+        }
+
+        function enemyAction() {
+            if (turnState !== 'enemyTurn') return;
+            if (!enemyUnit || enemyUnit.hp <= 0) return;
+            turnState = 'animating';
+
+            const log = document.getElementById('battleLog');
+
+            // AI决策：血量低时偏好防御
+            const actionRoll = Math.random();
+            let action = 'attack';
+            if (enemyUnit.hp < enemyUnit.maxHp * 0.3 && actionRoll < 0.4) {
+                action = 'defend';
+            }
+
+            if (action === 'defend') {
+                enemyUnit.isDefending = true;
+                enemyUnit.state = 'defend';
+                enemyUnit.stateTimer = 0;
+                spawnShield(enemyUnit, '#9b59b6');
+                log.innerHTML += `<div><span class="log-turn">【${enemyUnit.name}】</span> 摆出<span class="log-info">防御姿态</span>！</div>`;
+                scrollLog();
+                endEnemyTurn();
+            } else {
+                enemyUnit.state = 'attack';
+                enemyUnit.stateTimer = 0;
+                setTimeout(() => spawnSlash(enemyUnit, playerUnit, '#ff6b35'), 100);
+                setTimeout(() => {
+                    const dmg = calcDamage(enemyUnit, playerUnit, 1.0);
+                    spawnParticles(playerUnit.x, playerUnit.y - 50, 8, '#e74c3c');
+                    spawnDamageText(playerUnit.x, playerUnit.y - 90, `-${dmg}`, '#e74c3c');
+                    screenShake();
+                    playerUnit.hp = Math.max(0, playerUnit.hp - dmg);
+                    playerUnit.state = 'hit';
+                    playerUnit.stateTimer = 0;
+                    log.innerHTML += `<div><span class="log-turn">【${enemyUnit.name}】</span> 发动攻击，造成 <span class="log-damage">${dmg}</span> 点伤害！</div>`;
+                    updateHpBars();
+                    scrollLog();
+                    checkBattleEnd(() => {
+                        endEnemyTurn();
+                    });
+                }, 350);
+            }
+        }
+
+        function endEnemyTurn() {
+            // 清除双方防御状态
+            playerUnit.isDefending = false;
+            enemyUnit.isDefending = false;
+            turnState = 'playerTurn';
+            setBattleActions(true);
+        }
+
+        function calcDamage(attacker, defender, multiplier) {
+            let baseDmg = attacker.atk * multiplier;
+            if (defender.isDefending) baseDmg *= 0.5;
+            // 随机波动 ±15%
+            const variance = 0.85 + Math.random() * 0.3;
+            return Math.max(1, Math.round(baseDmg * variance));
+        }
+
+        function checkBattleEnd(onContinue) {
+            setTimeout(() => {
+                if (enemyUnit.hp <= 0) {
+                    enemyUnit.state = 'dead';
+                    enemyUnit.stateTimer = 0;
+                    endBattle(true);
+                    return;
+                }
+                if (playerUnit.hp <= 0) {
+                    playerUnit.state = 'dead';
+                    playerUnit.stateTimer = 0;
+                    endBattle(false);
+                    return;
+                }
+                onContinue();
+            }, 500);
+        }
+
+        function endBattle(playerWon) {
+            turnState = 'ended';
+            setBattleActions(false);
+            if (battleAnimId) {
+                cancelAnimationFrame(battleAnimId);
+                battleAnimId = null;
+            }
+
+            const record = {
+                id: Date.now(),
+                timestamp: Date.now(),
+                result: playerWon ? 'win' : 'lose',
+                playerName: playerUnit.name,
+                enemyName: enemyUnit.name,
+                playerHpLeft: playerUnit.hp,
+                playerMaxHp: playerUnit.maxHp,
+            };
+            battleRecords.unshift(record);
+            localStorage.setItem('doodleRecords', JSON.stringify(battleRecords));
+
+            setTimeout(() => {
+                const modal = document.getElementById('resultModal');
+                const title = document.getElementById('modalTitle');
+                const desc = document.getElementById('modalDesc');
+                if (playerWon) {
+                    title.textContent = '🎉 胜利！';
+                    title.className = 'modal-title win';
+                    desc.textContent = `${playerUnit.name} 击败了 ${enemyUnit.name}！你的涂鸦战士获得了荣耀！`;
+                } else {
+                    title.textContent = '💔 失败...';
+                    title.className = 'modal-title lose';
+                    desc.textContent = `${playerUnit.name} 被 ${enemyUnit.name} 击败了。不要气馁，调整战队再来一次！`;
+                }
+                modal.classList.add('active');
+            }, 1200);
+        }
+
+        // ===== 特效生成 =====
+        function spawnParticles(x, y, count, color) {
+            const colors = color ? [color] : ['#ff6b35', '#f1c40f', '#e74c3c', '#ffffff'];
+            for (let i = 0; i < (count || 8); i++) {
+                particles.push({
+                    type: 'spark',
+                    x, y,
+                    vx: (Math.random() - 0.5) * 350,
+                    vy: (Math.random() - 1.2) * 350,
+                    life: 0.4 + Math.random() * 0.5,
+                    size: 3 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                });
+            }
+        }
+
+        function spawnSlash(attacker, target, color) {
+            particles.push({
+                type: 'slash',
+                x: attacker.x,
+                y: attacker.y - 50,
+                tx: target.x,
+                ty: target.y - 50,
+                life: 0.18,
+                maxLife: 0.18,
+                color: color || '#ffffff',
+                width: 4,
+            });
+        }
+
+        function spawnShield(unit, color) {
+            particles.push({
+                type: 'shield',
+                x: unit.x,
+                y: unit.y - 20,
+                life: 0.9,
+                maxLife: 0.9,
+                color: color || '#3498db',
+                radius: 55,
+                pulse: 1,
+            });
+        }
+
+        function spawnEnergy(attacker, target, color) {
+            particles.push({
+                type: 'energy',
+                x: attacker.x,
+                y: attacker.y - 50,
+                tx: target.x,
+                ty: target.y - 50,
+                life: 1.2,
+                maxLife: 1.2,
+                color: color || '#f1c40f',
+                radius: 10,
+                trail: [],
+            });
+        }
+
+        function spawnShockwave(x, y, color) {
+            particles.push({
+                type: 'shockwave',
+                x, y,
+                life: 0.5,
+                maxLife: 0.5,
+                color: color || '#ff6b35',
+                radius: 5,
+                maxRadius: 90,
+            });
+        }
+
+        function spawnDamageText(x, y, text, color) {
+            particles.push({
+                type: 'text',
+                x, y,
+                text,
+                color: color || '#e74c3c',
+                life: 0.8,
+                maxLife: 0.8,
+                vy: -70,
+                size: 20,
+            });
+        }
+
+        function screenShake() {
+            battleCanvas.style.transform = `translate(${Math.random()*6-3}px, ${Math.random()*6-3}px)`;
+            setTimeout(() => battleCanvas.style.transform = 'none', 100);
+        }
+
+        function updateHpBars() {
+            if (!playerUnit || !enemyUnit) return;
+            const pPct = Math.max(0, (playerUnit.hp / playerUnit.maxHp) * 100);
+            const ePct = Math.max(0, (enemyUnit.hp / enemyUnit.maxHp) * 100);
+            document.getElementById('playerHpBar').style.width = pPct + '%';
+            document.getElementById('enemyHpBar').style.width = ePct + '%';
+            document.getElementById('playerHpText').textContent = `${playerUnit.hp}/${playerUnit.maxHp}`;
+            document.getElementById('enemyHpText').textContent = `${enemyUnit.hp}/${enemyUnit.maxHp}`;
+        }
+
+        function setBattleActions(enabled) {
+            document.getElementById('btnAttack').disabled = !enabled;
+            document.getElementById('btnDefend').disabled = !enabled;
+            const skillBtn = document.getElementById('btnSkill');
+            skillBtn.disabled = !enabled || (skillCooldown > 0 && turnState === 'playerTurn');
+            skillBtn.textContent = skillCooldown > 0 ? `✨ 技能(${Math.ceil(skillCooldown)}s)` : '✨ 释放技能';
+        }
+
+        function scrollLog() {
+            const log = document.getElementById('battleLog');
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // ============================================================
+        //  战绩榜
+        // ============================================================
+        function renderRecords() {
+            const total = battleRecords.length;
+            const wins = battleRecords.filter(r => r.result === 'win').length;
+            const rate = total > 0 ? Math.round((wins / total) * 100) : 0;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statWin').textContent = wins;
+            document.getElementById('statRate').textContent = rate + '%';
+
+            const list = document.getElementById('recordsList');
+            if (!total) {
+                list.innerHTML = '<div class="empty-tip">还没有战斗记录，去角斗场试试身手吧！</div>';
+                return;
+            }
+
+            list.innerHTML = battleRecords.slice(0, 20).map(r => {
+                const date = new Date(r.timestamp);
+                const dateStr = `${date.getMonth()+1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2,'0')}`;
+                return `
+                    <div class="record-card" data-id="${r.id}">
+                        <div class="delete-record-btn" data-id="${r.id}" title="删除记录">🗑</div>
+                        <div class="record-header">
+                            <span class="record-result ${r.result}">${r.result === 'win' ? '🏆 胜利' : '💔 失败'}</span>
+                            <span class="record-date">${dateStr}</span>
+                        </div>
+                        <div class="record-vs">
+                            <span>${r.playerName}</span>
+                            <span style="color:#888;">VS</span>
+                            <span>${r.enemyName}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 绑定删除事件
+            list.querySelectorAll('.delete-record-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.dataset.id, 10);
+                    deleteRecord(id);
+                });
+            });
+        }
+
+        function deleteRecord(id) {
+            if (!confirm('确定要删除这条战斗记录吗？')) return;
+            battleRecords = battleRecords.filter(r => r.id !== id);
+            localStorage.setItem('doodleRecords', JSON.stringify(battleRecords));
+            renderRecords();
+        }
+
+        // ============================================================
+        //  窗口大小变化时重设canvas
+        // ============================================================
+        window.addEventListener('resize', () => {
+            if (battleCanvas && turnState !== 'ended') {
+                const rect = battleCanvas.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                battleCanvas.width = rect.width * dpr;
+                battleCanvas.height = rect.height * dpr;
+                battleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                if (playerUnit) playerUnit.baseX = rect.width * 0.25;
+                if (enemyUnit) enemyUnit.baseX = rect.width * 0.75;
+            }
+        });
+
+        // 初始化
+        renderCharGallery();
+        renderPropGallery();
+    </script>
+</body>
+</html>

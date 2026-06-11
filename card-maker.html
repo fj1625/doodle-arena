@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>涂鸦卡片工坊</title>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f7f2e8;
+            --paper: #fffdf7;
+            --ink: #3a3a3a;
+            --accent: #ff8c42;
+            --accent-light: #ffd9b3;
+            --green: #7cb342;
+            --blue: #5c9ded;
+            --purple: #b085f5;
+            --shadow: 4px 4px 0 rgba(0,0,0,0.12);
+        }
+
+        body {
+            font-family: 'ZCOOL KuaiLe', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 16px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-shadow: 3px 3px 0 var(--accent-light);
+        }
+
+        .subtitle {
+            color: #777;
+            font-size: 0.95rem;
+        }
+
+        /* 上传区 */
+        .upload-zone {
+            background: var(--paper);
+            border: 3px dashed var(--accent);
+            border-radius: 20px;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .upload-zone:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.1);
+        }
+
+        .upload-zone.active {
+            border-color: var(--green);
+            background: #f1f8e9;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 8px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* 隐藏画布 */
+        #processCanvas {
+            display: none;
+        }
+
+        /* 步骤面板 */
+        .panel {
+            background: var(--paper);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title .badge {
+            background: var(--accent);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        /* 预览图 */
+        .preview-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .edit-canvas {
+            width: 100%;
+            max-width: 340px;
+            aspect-ratio: 1;
+            border: 4px solid var(--ink);
+            border-radius: 16px;
+            display: block;
+            margin: 0 auto;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        .tool-section-title {
+            font-size: 0.9rem;
+            color: #888;
+            margin: 14px 0 8px;
+            padding-left: 2px;
+        }
+        .tool-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .tool-btn {
+            font-family: inherit;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #fff;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        .tool-btn.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .slider-group {
+            margin-bottom: 12px;
+        }
+
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+        }
+
+        /* 表单 */
+        .form-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        label {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 12px 14px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+            background: #fff;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* 按钮 */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 12px 22px;
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 3px 3px 0 var(--ink);
+            font-weight: bold;
+        }
+
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--ink);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--green);
+            color: white;
+        }
+
+        .btn-purple {
+            background: var(--purple);
+            color: white;
+        }
+
+        /* 卡片预览 — Neon Arcana */
+        .card-stage {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            filter: drop-shadow(0 0 18px rgba(180,77,255,0.35));
+        }
+
+        .game-card {
+            width: 300px;
+            min-height: 460px;
+            background: linear-gradient(160deg, #0d0d2b 0%, #1a0a3e 40%, #0f0f35 100%);
+            border: 3px solid #e8c547;
+            border-radius: 20px;
+            padding: 14px;
+            box-shadow:
+                inset 0 0 40px rgba(100, 60, 200, 0.25),
+                0 0 20px rgba(200, 160, 50, 0.3),
+                0 8px 32px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 内层发光边框 */
+        .game-card::after {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border-radius: 16px;
+            border: 2px solid rgba(232, 197, 71, 0.35);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 噪点纹理 + 微弱的星芒 */
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E"),
+                radial-gradient(ellipse at 30% 20%, rgba(180, 77, 255, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(0, 229, 255, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            border-radius: 18px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-name {
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            color: #f0c040;
+            text-shadow: 0 0 12px rgba(240, 192, 64, 0.5), 0 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .card-type {
+            font-size: 0.7rem;
+            padding: 3px 12px;
+            border: 2px solid #00e5ff;
+            border-radius: 20px;
+            background: rgba(0, 229, 255, 0.12);
+            color: #00e5ff;
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2), inset 0 0 8px rgba(0, 229, 255, 0.1);
+        }
+
+        .card-image-box {
+            width: 100%;
+            aspect-ratio: 1;
+            background: radial-gradient(ellipse at center, #1a1a40 0%, #0a0a20 100%);
+            border: 2px solid #e8c547;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            box-shadow: inset 0 0 24px rgba(0,0,0,0.5), 0 0 12px rgba(232,197,71,0.2);
+        }
+
+        /* 全息箔效果覆盖层 */
+        .card-image-box .holo-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                transparent 30%,
+                rgba(0, 229, 255, 0.06) 35%,
+                rgba(180, 77, 255, 0.08) 40%,
+                rgba(255, 45, 149, 0.06) 45%,
+                transparent 50%
+            );
+            background-size: 200% 200%;
+            pointer-events: none;
+            z-index: 2;
+            animation: holoShimmer 4s ease-in-out infinite;
+        }
+
+        @keyframes holoShimmer {
+            0%, 100% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+        }
+
+        .card-image-box img {
+            width: 86%;
+            height: 86%;
+            object-fit: contain;
+            image-rendering: auto;
+            z-index: 1;
+            filter: drop-shadow(0 0 6px rgba(255,255,255,0.3));
+        }
+
+        .card-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 10px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat { text-align: center; }
+
+        .stat-value {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #e8c547;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin: 0 auto 3px;
+            background: radial-gradient(circle at 35% 35%, #2a2a55, #0d0d2b);
+            color: #fff8e7;
+            box-shadow: 0 0 10px rgba(232,197,71,0.3), inset 0 1px 3px rgba(255,255,255,0.1);
+        }
+
+        .stat:nth-child(1) .stat-value { color: #ff6b35; text-shadow: 0 0 8px rgba(255,107,53,0.6); }
+        .stat:nth-child(2) .stat-value { color: #c878ff; text-shadow: 0 0 8px rgba(200,120,255,0.6); }
+        .stat:nth-child(3) .stat-value { color: #39ff14; text-shadow: 0 0 8px rgba(57,255,20,0.6); }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: #a0a0c0;
+            letter-spacing: 1px;
+        }
+
+        .card-skill {
+            background: rgba(20, 20, 50, 0.85);
+            border: 1px solid rgba(232, 197, 71, 0.3);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            backdrop-filter: blur(4px);
+        }
+
+        .card-skill-title {
+            font-size: 0.8rem;
+            color: #4dc9f6;
+            margin-bottom: 3px;
+            text-shadow: 0 0 6px rgba(77,201,246,0.5);
+            letter-spacing: 1px;
+        }
+
+        .card-skill-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            word-break: break-word;
+            color: #d0d0e8;
+        }
+
+        /* 画廊 */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .gallery-item {
+            background: var(--paper);
+            border: 3px solid var(--ink);
+            border-radius: 14px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.15s;
+            box-shadow: 3px 3px 0 rgba(0,0,0,0.1);
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .gallery-item .g-name {
+            font-size: 0.85rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .hint {
+            background: #fff9c4;
+            border-left: 4px solid #fbc02d;
+            padding: 10px 14px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 14px;
+            font-size: 0.9rem;
+        }
+
+        .empty-tip {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.6rem; }
+            .game-card { width: 100%; max-width: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 涂鸦卡片工坊</h1>
+            <p class="subtitle">把孩子的涂鸦变成收藏卡片</p>
+        </header>
+
+        <!-- 上传区 -->
+        <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">📷</div>
+            <p>点击拍照或选择图片</p>
+            <p class="subtitle">支持白纸上的涂鸦自动抠图</p>
+            <input type="file" id="fileInput" accept="image/*" capture="environment">
+        </div>
+
+        <!-- 处理画布 -->
+        <canvas id="processCanvas"></canvas>
+
+        <!-- 步骤1：确认抠图 -->
+        <div class="panel" id="stepCrop">
+            <div class="panel-title"><span class="badge">1</span> 看看识别得对不对</div>
+            <div class="hint">拖动滑块调整自动识别。用橡皮擦修掉多余部分，或调整大小位置。</div>
+            <div class="slider-group">
+                <label>
+                    <span>背景去除强度</span>
+                    <span id="thresholdVal">50%</span>
+                </label>
+                <input type="range" id="threshold" min="0" max="100" value="50">
+            </div>
+            <div class="slider-group">
+                <label>
+                    <span>边缘留白</span>
+                    <span id="paddingVal">20</span>
+                </label>
+                <input type="range" id="padding" min="0" max="60" value="20">
+            </div>
+            <div class="preview-wrap">
+                <canvas class="edit-canvas" id="editCanvas" width="512" height="512"></canvas>
+            </div>
+            <div class="tool-section-title">🖌️ 手动修图</div>
+            <div class="tool-row">
+                <button id="btnEraser" class="tool-btn active" data-mode="erase">🧹 橡皮擦</button>
+                <button id="btnRestore" class="tool-btn" data-mode="restore">🔧 恢复笔</button>
+                <button id="btnUndo" class="tool-btn">↩ 撤销</button>
+            </div>
+            <div class="slider-group">
+                <label><span>画笔大小</span><span id="brushSizeVal">20px</span></label>
+                <input type="range" id="brushSize" min="4" max="60" value="20">
+            </div>
+            <div class="tool-section-title">📐 调整大小和位置</div>
+            <div class="slider-group">
+                <label><span>缩放</span><span id="scaleVal">100%</span></label>
+                <input type="range" id="imgScale" min="50" max="200" value="100">
+            </div>
+            <div class="slider-group">
+                <label><span>水平位置</span><span id="offsetXVal">0</span></label>
+                <input type="range" id="imgOffsetX" min="-100" max="100" value="0">
+            </div>
+            <div class="slider-group">
+                <label><span>垂直位置</span><span id="offsetYVal">0</span></label>
+                <input type="range" id="imgOffsetY" min="-100" max="100" value="0">
+            </div>
+            <div class="btn-group">
+                <button class="btn-primary" id="btnToForm">👍 好了，填卡片信息</button>
+                <button class="btn-secondary" id="btnRetake">🔄 重拍一张</button>
+            </div>
+        </div>
+
+        <!-- 步骤2：填写卡片 -->
+        <div class="panel" id="stepForm">
+            <div class="panel-title"><span class="badge">2</span> 填写卡片信息</div>
+            <div class="form-grid">
+                <div class="form-row">
+                    <label for="cName">名字</label>
+                    <input type="text" id="cName" placeholder="比如：火焰龙、时光剑">
+                </div>
+
+                <div class="form-row">
+                    <label for="cType">类型</label>
+                    <select id="cType">
+                        <option value="角色">🧙 角色</option>
+                        <option value="道具">🗡️ 道具</option>
+                        <option value="宠物">🐾 宠物</option>
+                        <option value="建筑">🏠 建筑</option>
+                        <option value="载具">🚗 载具</option>
+                        <option value="其他">✨ 其他</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label for="cSkill">技能 / 效果</label>
+                    <textarea id="cSkill" placeholder="孩子怎么描述它的能力？"></textarea>
+                </div>
+
+                <div class="stats-row">
+                    <div class="form-row">
+                        <label for="cAtk">攻击值</label>
+                        <input type="number" id="cAtk" min="0" max="999" value="10">
+                    </div>
+                    <div class="form-row">
+                        <label for="cHp">耐久值</label>
+                        <input type="number" id="cHp" min="0" max="999" value="10">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label for="cRarity">稀有度</label>
+                    <select id="cRarity">
+                        <option value="普通">⭐ 普通</option>
+                        <option value="稀有">⭐⭐ 稀有</option>
+                        <option value="史诗">⭐⭐⭐ 史诗</option>
+                        <option value="传说">⭐⭐⭐⭐ 传说</option>
+                    </select>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn-primary" id="btnPreview">✨ 生成卡片</button>
+                <button class="btn-secondary" id="btnBackCrop">← 返回修改图片</button>
+            </div>
+        </div>
+
+        <!-- 步骤3：卡片预览 -->
+        <div class="panel" id="stepCard">
+            <div class="panel-title"><span class="badge">3</span> 卡片预览</div>
+            <div class="card-stage">
+                <div class="game-card" id="gameCard">
+                    <div class="card-header">
+                        <div class="card-name" id="pName">未命名</div>
+                        <div class="card-type" id="pType">角色</div>
+                    </div>
+                    <div class="card-image-box">
+                        <div class="holo-overlay"></div>
+                        <img id="pImage" src="" alt="角色">
+                    </div>
+                    <div class="card-stats">
+                        <div class="stat">
+                            <div class="stat-value" id="pAtk">10</div>
+                            <div class="stat-label">攻击</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="pRarity">⭐</div>
+                            <div class="stat-label" id="pRarityLabel">稀有</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="pHp">10</div>
+                            <div class="stat-label">耐久</div>
+                        </div>
+                    </div>
+                    <div class="card-skill">
+                        <div class="card-skill-title">技能 / 效果</div>
+                        <div class="card-skill-text" id="pSkill">暂无描述</div>
+                    </div>
+                </div>
+            </div>
+            <div class="btn-group" style="justify-content: center;">
+                <button class="btn-success" id="btnSave">💾 保存到卡片册</button>
+                <button class="btn-purple" id="btnDownload">⬇️ 下载卡片图片</button>
+                <button class="btn-secondary" id="btnNew">➕ 再做一张</button>
+            </div>
+        </div>
+
+        <!-- 卡片册 -->
+        <div class="panel active" id="stepGallery">
+            <div class="panel-title">🎴 已保存的卡片</div>
+            <div id="galleryBox">
+                <div class="empty-tip">还没有卡片，快上传一张涂鸦吧！</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DOM 元素 =====
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const processCanvas = document.getElementById('processCanvas');
+        const ctx = processCanvas.getContext('2d', { willReadFrequently: true });
+
+        const stepCrop = document.getElementById('stepCrop');
+        const stepForm = document.getElementById('stepForm');
+        const stepCard = document.getElementById('stepCard');
+        const stepGallery = document.getElementById('stepGallery');
+
+        const editCanvas = document.getElementById('editCanvas');
+        const editCtx = editCanvas.getContext('2d');
+        const thresholdInput = document.getElementById('threshold');
+        const thresholdVal = document.getElementById('thresholdVal');
+        const paddingInput = document.getElementById('padding');
+        const paddingVal = document.getElementById('paddingVal');
+
+        // 手动编辑工具
+        const btnEraser = document.getElementById('btnEraser');
+        const btnRestore = document.getElementById('btnRestore');
+        const btnUndo = document.getElementById('btnUndo');
+        const brushSizeInput = document.getElementById('brushSize');
+        const brushSizeVal = document.getElementById('brushSizeVal');
+        const imgScaleInput = document.getElementById('imgScale');
+        const scaleVal = document.getElementById('scaleVal');
+        const imgOffsetXInput = document.getElementById('imgOffsetX');
+        const offsetXVal = document.getElementById('offsetXVal');
+        const imgOffsetYInput = document.getElementById('imgOffsetY');
+        const offsetYVal = document.getElementById('offsetYVal');
+
+        const inputs = {
+            name: document.getElementById('cName'),
+            type: document.getElementById('cType'),
+            skill: document.getElementById('cSkill'),
+            atk: document.getElementById('cAtk'),
+            hp: document.getElementById('cHp'),
+            rarity: document.getElementById('cRarity'),
+        };
+
+        const pName = document.getElementById('pName');
+        const pType = document.getElementById('pType');
+        const pImage = document.getElementById('pImage');
+        const pAtk = document.getElementById('pAtk');
+        const pHp = document.getElementById('pHp');
+        const pRarity = document.getElementById('pRarity');
+        const pRarityLabel = document.getElementById('pRarityLabel');
+        const pSkill = document.getElementById('pSkill');
+
+        // ===== 状态 =====
+        let originalImage = null;
+        let croppedDataUrl = null;
+        let gallery = JSON.parse(localStorage.getItem('doodleCards') || '[]');
+
+        // 手动编辑状态
+        let baseImageData = null;      // 自动抠图原始结果（512x512），用于恢复
+        let workingImageData = null;   // 当前编辑中的 ImageData
+        let undoStack = [];
+        const MAX_UNDO = 30;
+        let editMode = 'erase';        // 'erase' | 'restore'
+        let brushSize = 20;            // 画笔大小（图像坐标像素）
+        let imgScale = 1.0;            // 缩放 0.5~2.0
+        let imgOffsetX = 0;            // 水平偏移 -100~100
+        let imgOffsetY = 0;            // 垂直偏移 -100~100
+        let isDrawing = false;
+
+        // ===== 初始化 =====
+        renderGallery();
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('active');
+        });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('active'));
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('active');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+        });
+
+        thresholdInput.addEventListener('input', (e) => {
+            thresholdVal.textContent = e.target.value + '%';
+            if (originalImage) recalcCrop();
+        });
+        paddingInput.addEventListener('input', (e) => {
+            paddingVal.textContent = e.target.value;
+            if (originalImage) recalcCrop();
+        });
+
+        // --- 手动编辑工具事件 ---
+        btnEraser.addEventListener('click', () => setEditMode('erase'));
+        btnRestore.addEventListener('click', () => setEditMode('restore'));
+        btnUndo.addEventListener('click', undoEdit);
+        brushSizeInput.addEventListener('input', (e) => {
+            brushSize = parseInt(e.target.value, 10);
+            brushSizeVal.textContent = brushSize + 'px';
+        });
+        imgScaleInput.addEventListener('input', (e) => {
+            imgScale = parseInt(e.target.value, 10) / 100;
+            scaleVal.textContent = Math.round(imgScale * 100) + '%';
+            renderDisplay();
+            updateFinalCrop();
+        });
+        imgOffsetXInput.addEventListener('input', (e) => {
+            imgOffsetX = parseInt(e.target.value, 10);
+            offsetXVal.textContent = imgOffsetX;
+            renderDisplay();
+            updateFinalCrop();
+        });
+        imgOffsetYInput.addEventListener('input', (e) => {
+            imgOffsetY = parseInt(e.target.value, 10);
+            offsetYVal.textContent = imgOffsetY;
+            renderDisplay();
+            updateFinalCrop();
+        });
+
+        // 编辑画布鼠标/触摸事件
+        function getCanvasPos(e) {
+            const rect = editCanvas.getBoundingClientRect();
+            const scaleX = editCanvas.width / rect.width;
+            const scaleY = editCanvas.height / rect.height;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY,
+            };
+        }
+        editCanvas.addEventListener('mousedown', (e) => { if (editMode !== 'off') { isDrawing = true; pushUndo(); const p = getCanvasPos(e); applyBrush(p.x, p.y); } });
+        editCanvas.addEventListener('mousemove', (e) => { if (isDrawing && editMode !== 'off') { const p = getCanvasPos(e); applyBrush(p.x, p.y); } });
+        editCanvas.addEventListener('mouseup', () => { isDrawing = false; });
+        editCanvas.addEventListener('mouseleave', () => { isDrawing = false; });
+        editCanvas.addEventListener('touchstart', (e) => { if (editMode !== 'off') { e.preventDefault(); isDrawing = true; pushUndo(); const p = getCanvasPos(e); applyBrush(p.x, p.y); } });
+        editCanvas.addEventListener('touchmove', (e) => { if (isDrawing && editMode !== 'off') { e.preventDefault(); const p = getCanvasPos(e); applyBrush(p.x, p.y); } });
+        editCanvas.addEventListener('touchend', () => { isDrawing = false; });
+
+        document.getElementById('btnToForm').addEventListener('click', () => { updateFinalCrop(); showStep('form'); });
+        document.getElementById('btnRetake').addEventListener('click', resetUpload);
+        document.getElementById('btnPreview').addEventListener('click', generateCardPreview);
+        document.getElementById('btnBackCrop').addEventListener('click', () => showStep('crop'));
+        document.getElementById('btnSave').addEventListener('click', saveCard);
+        document.getElementById('btnDownload').addEventListener('click', downloadCard);
+        document.getElementById('btnNew').addEventListener('click', resetAll);
+
+        // 实时预览编辑
+        Object.values(inputs).forEach(el => {
+            el.addEventListener('input', updateCardText);
+        });
+
+        // ===== 文件处理 =====
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) return alert('请选择图片文件');
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    originalImage = img;
+                    recalcCrop();
+                    showStep('crop');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ===== 核心：智能抠图 + 裁剪 =====
+        function recalcCrop() {
+            if (!originalImage) return;
+
+            const sensitivity = parseInt(thresholdInput.value, 10); // 0-100
+            const padding = parseInt(paddingInput.value, 10);
+            const TARGET_SIZE = 512;
+
+            // 先把图画到 canvas 上，按合理大小缩放
+            const maxSource = 1024;
+            let srcW = originalImage.naturalWidth;
+            let srcH = originalImage.naturalHeight;
+            const scale = Math.min(1, maxSource / Math.max(srcW, srcH));
+            srcW = Math.round(srcW * scale);
+            srcH = Math.round(srcH * scale);
+
+            processCanvas.width = srcW;
+            processCanvas.height = srcH;
+            ctx.clearRect(0, 0, srcW, srcH);
+            ctx.drawImage(originalImage, 0, 0, srcW, srcH);
+
+            const imgData = ctx.getImageData(0, 0, srcW, srcH);
+            const data = imgData.data;
+
+            // --- 亮度辅助函数 ---
+            function luminance(r, g, b) {
+                return 0.299 * r + 0.587 * g + 0.114 * b;
+            }
+            function saturation(r, g, b) {
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                return max === 0 ? 0 : (max - min) / max;
+            }
+
+            // --- Step 1: 亮度直方图 → 自动识别白纸亮度 ---
+            const HIST_BINS = 32;
+            const hist = new Array(HIST_BINS).fill(0);
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i + 3] < 128) continue; // 跳过透明像素
+                const lum = luminance(data[i], data[i + 1], data[i + 2]);
+                const bin = Math.min(HIST_BINS - 1, Math.floor(lum / (256 / HIST_BINS)));
+                hist[bin]++;
+            }
+
+            // 在亮部找直方图峰值 → 这就是纸张的典型亮度
+            let peakBin = Math.floor(HIST_BINS * 0.55);
+            let peakCount = 0;
+            for (let b = Math.floor(HIST_BINS * 0.55); b < HIST_BINS; b++) {
+                if (hist[b] > peakCount) {
+                    peakCount = hist[b];
+                    peakBin = b;
+                }
+            }
+            const bgLuminance = (peakBin + 0.5) * (256 / HIST_BINS);
+
+            // --- Step 2: 根据灵敏度计算阈值 ---
+            // sensitivity 0 → 几乎不偏移（只去纯白）
+            // sensitivity 50 → 偏移 bgLuminance 的 25%
+            // sensitivity 100 → 偏移 bgLuminance 的 55%
+            const offsetRatio = 0.03 + (sensitivity / 100) * 0.52;
+            const offset = Math.max(5, bgLuminance * offsetRatio);
+            const bgThreshold = Math.max(5, bgLuminance - offset);
+
+            function isBackground(r, g, b, a) {
+                if (a < 128) return true;
+                const lum = luminance(r, g, b);
+                const sat = saturation(r, g, b);
+                // 核心逻辑：亮度足够 + 低饱和度 → 白纸背景
+                if (lum >= bgThreshold && sat < 0.22) return true;
+                // 接近峰值亮度且饱和度极低 → 一定是纸张
+                if (lum >= bgLuminance - 12 && sat < 0.12) return true;
+                // 高灵敏度时，亮色低饱和度也算背景
+                if (sensitivity >= 70 && lum >= bgLuminance - 40 && sat < 0.08) return true;
+                return false;
+            }
+
+            // --- Step 3: 用亮度+饱和度找内容边界框 ---
+            let minX = srcW, minY = srcH, maxX = 0, maxY = 0;
+            let hasContent = false;
+
+            for (let y = 0; y < srcH; y++) {
+                for (let x = 0; x < srcW; x++) {
+                    const i = (y * srcW + x) * 4;
+                    const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+
+                    if (!isBackground(r, g, b, a)) {
+                        hasContent = true;
+                        if (x < minX) minX = x;
+                        if (y < minY) minY = y;
+                        if (x > maxX) maxX = x;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+
+            if (!hasContent) {
+                minX = 0; minY = 0; maxX = srcW - 1; maxY = srcH - 1;
+            }
+
+            // --- Step 4: 裁剪区域（加 padding + 正方形化）---
+            let cropX = minX - padding;
+            let cropY = minY - padding;
+            let cropW = maxX - minX + 1 + padding * 2;
+            let cropH = maxY - minY + 1 + padding * 2;
+
+            const size = Math.max(cropW, cropH);
+            cropX = Math.max(0, Math.round(cropX - (size - cropW) / 2));
+            cropY = Math.max(0, Math.round(cropY - (size - cropH) / 2));
+            let finalSize = size;
+
+            if (cropX + finalSize > srcW) finalSize = srcW - cropX;
+            if (cropY + finalSize > srcH) {
+                cropY = srcH - finalSize;
+                if (cropY < 0) { cropY = 0; finalSize = srcH; }
+            }
+            if (cropX < 0) { finalSize += cropX; cropX = 0; }
+            if (cropY < 0) { finalSize += cropY; cropY = 0; }
+
+            // --- Step 5: 背景变透明 ---
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = srcW;
+            tempCanvas.height = srcH;
+            const tCtx = tempCanvas.getContext('2d');
+            tCtx.drawImage(originalImage, 0, 0, srcW, srcH);
+            const tData = tCtx.getImageData(0, 0, srcW, srcH);
+            const td = tData.data;
+            for (let i = 0; i < td.length; i += 4) {
+                const r = td[i], g = td[i + 1], b = td[i + 2], a = td[i + 3];
+                if (isBackground(r, g, b, a)) {
+                    td[i + 3] = 0;
+                }
+            }
+            tCtx.putImageData(tData, 0, 0);
+
+            // --- Step 6: 绘制到输出画布 ---
+            processCanvas.width = TARGET_SIZE;
+            processCanvas.height = TARGET_SIZE;
+            ctx.clearRect(0, 0, TARGET_SIZE, TARGET_SIZE);
+            ctx.drawImage(tempCanvas, cropX, cropY, finalSize, finalSize, 0, 0, TARGET_SIZE, TARGET_SIZE);
+
+            // 保存为可编辑的 ImageData
+            baseImageData = ctx.getImageData(0, 0, TARGET_SIZE, TARGET_SIZE);
+            workingImageData = new ImageData(
+                new Uint8ClampedArray(baseImageData.data),
+                baseImageData.width,
+                baseImageData.height
+            );
+            undoStack = [];
+            resetEditParams();
+            renderDisplay();
+            updateFinalCrop();
+        }
+
+        // ===== 手动编辑函数 =====
+        function resetEditParams() {
+            imgScale = 1.0;
+            imgOffsetX = 0;
+            imgOffsetY = 0;
+            imgScaleInput.value = 100;
+            scaleVal.textContent = '100%';
+            imgOffsetXInput.value = 0;
+            offsetXVal.textContent = '0';
+            imgOffsetYInput.value = 0;
+            offsetYVal.textContent = '0';
+        }
+
+        function setEditMode(mode) {
+            editMode = mode;
+            btnEraser.classList.toggle('active', mode === 'erase');
+            btnRestore.classList.toggle('active', mode === 'restore');
+            editCanvas.style.cursor = mode === 'erase' ? 'cell' : mode === 'restore' ? 'copy' : 'crosshair';
+        }
+
+        function pushUndo() {
+            if (!workingImageData) return;
+            undoStack.push(new ImageData(
+                new Uint8ClampedArray(workingImageData.data),
+                workingImageData.width,
+                workingImageData.height
+            ));
+            if (undoStack.length > MAX_UNDO) undoStack.shift();
+        }
+
+        function undoEdit() {
+            if (!workingImageData || undoStack.length === 0) return;
+            const prev = undoStack.pop();
+            workingImageData.data.set(prev.data);
+            renderDisplay();
+            updateFinalCrop();
+        }
+
+        function applyBrush(cx, cy) {
+            if (!workingImageData) return;
+            const data = workingImageData.data;
+            const w = workingImageData.width;
+            const h = workingImageData.height;
+            const radius = brushSize / 2;
+            const r2 = radius * radius;
+            const x0 = Math.max(0, Math.floor(cx - radius));
+            const y0 = Math.max(0, Math.floor(cy - radius));
+            const x1 = Math.min(w, Math.ceil(cx + radius));
+            const y1 = Math.min(h, Math.ceil(cy + radius));
+            if (editMode === 'erase') {
+                for (let y = y0; y < y1; y++) {
+                    for (let x = x0; x < x1; x++) {
+                        const dx = x - cx, dy = y - cy;
+                        if (dx * dx + dy * dy > r2) continue;
+                        data[(y * w + x) * 4 + 3] = 0;
+                    }
+                }
+            } else if (editMode === 'restore' && baseImageData) {
+                for (let y = y0; y < y1; y++) {
+                    for (let x = x0; x < x1; x++) {
+                        const dx = x - cx, dy = y - cy;
+                        if (dx * dx + dy * dy > r2) continue;
+                        const i = (y * w + x) * 4;
+                        data[i]     = baseImageData.data[i];
+                        data[i + 1] = baseImageData.data[i + 1];
+                        data[i + 2] = baseImageData.data[i + 2];
+                        data[i + 3] = baseImageData.data[i + 3];
+                    }
+                }
+            }
+            renderDisplay();
+            updateFinalCrop();
+        }
+
+        function renderDisplay() {
+            if (!workingImageData) return;
+            const W = editCanvas.width;
+            const H = editCanvas.height;
+            editCtx.clearRect(0, 0, W, H);
+
+            // 棋盘格背景（表示透明区域）
+            const tile = 16;
+            for (let y = 0; y < H; y += tile) {
+                for (let x = 0; x < W; x += tile) {
+                    editCtx.fillStyle = ((x / tile + y / tile) % 2 === 0) ? '#d0d0d0' : '#ffffff';
+                    editCtx.fillRect(x, y, tile, tile);
+                }
+            }
+
+            // 把 workingImageData 画到临时 canvas，然后缩放到编辑画布
+            const tmp = document.createElement('canvas');
+            tmp.width = workingImageData.width;
+            tmp.height = workingImageData.height;
+            const tCtx = tmp.getContext('2d');
+            tCtx.putImageData(workingImageData, 0, 0);
+
+            // 应用缩放和偏移
+            const scaledW = W * imgScale;
+            const scaledH = H * imgScale;
+            const offX = (imgOffsetX / 100) * scaledW;
+            const offY = (imgOffsetY / 100) * scaledH;
+            const drawX = (W - scaledW) / 2 + offX;
+            const drawY = (H - scaledH) / 2 + offY;
+
+            editCtx.drawImage(tmp, drawX, drawY, scaledW, scaledH);
+        }
+
+        function updateFinalCrop() {
+            if (!workingImageData) return;
+            const SIZE = 512;
+            const cvs = document.createElement('canvas');
+            cvs.width = SIZE;
+            cvs.height = SIZE;
+            const c = cvs.getContext('2d');
+
+            // 白色背景
+            c.fillStyle = '#ffffff';
+            c.fillRect(0, 0, SIZE, SIZE);
+
+            // 把工作图像画到临时 canvas
+            const tmp = document.createElement('canvas');
+            tmp.width = workingImageData.width;
+            tmp.height = workingImageData.height;
+            const tCtx = tmp.getContext('2d');
+            tCtx.putImageData(workingImageData, 0, 0);
+
+            // 应用缩放和偏移
+            const scaledW = SIZE * imgScale;
+            const scaledH = SIZE * imgScale;
+            const offX = (imgOffsetX / 100) * scaledW;
+            const offY = (imgOffsetY / 100) * scaledH;
+            const drawX = (SIZE - scaledW) / 2 + offX;
+            const drawY = (SIZE - scaledH) / 2 + offY;
+
+            c.drawImage(tmp, drawX, drawY, scaledW, scaledH);
+
+            croppedDataUrl = cvs.toDataURL('image/png');
+        }
+
+        // ===== 步骤切换 =====
+        function showStep(name) {
+            stepCrop.classList.remove('active');
+            stepForm.classList.remove('active');
+            stepCard.classList.remove('active');
+            if (name === 'crop') stepCrop.classList.add('active');
+            if (name === 'form') {
+                stepForm.classList.add('active');
+                stepForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            if (name === 'card') {
+                stepCard.classList.add('active');
+                stepCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function resetUpload() {
+            fileInput.value = '';
+            originalImage = null;
+            croppedDataUrl = null;
+            baseImageData = null;
+            workingImageData = null;
+            undoStack = [];
+            editCtx.clearRect(0, 0, editCanvas.width, editCanvas.height);
+            showStep(null);
+        }
+
+        function resetAll() {
+            resetUpload();
+            Object.values(inputs).forEach(el => {
+                if (el.tagName === 'SELECT') el.selectedIndex = 0;
+                else if (el.type === 'number') el.value = 10;
+                else el.value = '';
+            });
+            inputs.rarity.value = '普通';
+        }
+
+        // ===== 卡片生成 =====
+        function rarityInfo(r) {
+            const map = { '普通': ['⭐', '普通'], '稀有': ['⭐⭐', '稀有'], '史诗': ['⭐⭐⭐', '史诗'], '传说': ['⭐⭐⭐⭐', '传说'] };
+            const [stars, label] = map[r] || ['⭐', '普通'];
+            // 根据星星数量计算合适的字号
+            let starFontSize = '1.2rem';
+            let starFontPx = 28;
+            if (stars.length >= 4) { starFontSize = '0.6rem'; starFontPx = 18; }
+            else if (stars.length >= 3) { starFontSize = '0.72rem'; starFontPx = 21; }
+            else if (stars.length >= 2) { starFontSize = '0.95rem'; starFontPx = 25; }
+            return { stars, label, starFontSize, starFontPx };
+        }
+
+        function updateCardText() {
+            pName.textContent = inputs.name.value.trim() || '未命名';
+            pType.textContent = inputs.type.value;
+            pSkill.textContent = inputs.skill.value.trim() || '暂无描述';
+            pAtk.textContent = inputs.atk.value || 0;
+            pHp.textContent = inputs.hp.value || 0;
+            const ri = rarityInfo(inputs.rarity.value);
+            pRarity.textContent = ri.stars;
+            pRarity.style.fontSize = ri.starFontSize;
+            pRarityLabel.textContent = ri.label;
+            pImage.src = croppedDataUrl || '';
+        }
+
+        function generateCardPreview() {
+            if (!croppedDataUrl) return alert('请先上传图片');
+            updateCardText();
+            showStep('card');
+        }
+
+        function saveCard() {
+            if (!croppedDataUrl) return;
+            const card = {
+                id: Date.now(),
+                image: croppedDataUrl,
+                name: inputs.name.value.trim() || '未命名',
+                type: inputs.type.value,
+                skill: inputs.skill.value.trim(),
+                atk: inputs.atk.value,
+                hp: inputs.hp.value,
+                rarity: inputs.rarity.value,
+            };
+            gallery.unshift(card);
+            localStorage.setItem('doodleCards', JSON.stringify(gallery));
+            renderGallery();
+            alert('卡片已保存到卡片册！');
+        }
+
+        function renderGallery() {
+            const box = document.getElementById('galleryBox');
+            if (!gallery.length) {
+                box.innerHTML = '<div class="empty-tip">还没有卡片，快上传一张涂鸦吧！</div>';
+                return;
+            }
+            box.innerHTML = '<div class="gallery">' + gallery.map(c => `
+                <div class="gallery-item" data-id="${c.id}">
+                    <img src="${c.image}" alt="${c.name}">
+                    <div class="g-name">${c.name}</div>
+                </div>
+            `).join('') + '</div>';
+
+            document.querySelectorAll('.gallery-item').forEach(el => {
+                el.addEventListener('click', () => loadCard(parseInt(el.dataset.id, 10)));
+            });
+        }
+
+        function loadCard(id) {
+            const card = gallery.find(c => c.id === id);
+            if (!card) return;
+            croppedDataUrl = card.image;
+            inputs.name.value = card.name;
+            inputs.type.value = card.type;
+            inputs.skill.value = card.skill;
+            inputs.atk.value = card.atk;
+            inputs.hp.value = card.hp;
+            inputs.rarity.value = card.rarity;
+            updateCardText();
+            showStep('card');
+        }
+
+        // ===== 下载卡片 =====
+        function downloadCard() {
+            const cardEl = document.getElementById('gameCard');
+            // 用 html2canvas 太重，这里用 SVG foreignObject 做简单导出
+            // 对于纯 CSS 卡片，最稳的是用新的 canvas 重绘一张
+            drawCardToCanvas((dataUrl) => {
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = `卡片-${inputs.name.value.trim() || '未命名'}.png`;
+                a.click();
+            });
+        }
+
+        function drawCardToCanvas(callback) {
+            const W = 600;
+            const H = 920;
+            const cvs = document.createElement('canvas');
+            cvs.width = W;
+            cvs.height = H;
+            const c = cvs.getContext('2d');
+
+            // 卡片背景：深空渐变
+            const bgGrad = c.createLinearGradient(0, 0, W, H);
+            bgGrad.addColorStop(0, '#0d0d2b');
+            bgGrad.addColorStop(0.4, '#1a0a3e');
+            bgGrad.addColorStop(1, '#0f0f35');
+            c.fillStyle = bgGrad;
+            c.beginPath(); c.roundRect(0, 0, W, H, 32); c.fill();
+
+            // 发光光晕（两处柔光）
+            c.save();
+            c.beginPath(); c.roundRect(0, 0, W, H, 32); c.clip();
+            const glow1 = c.createRadialGradient(180, 120, 20, 180, 120, 350);
+            glow1.addColorStop(0, 'rgba(180,77,255,0.15)'); glow1.addColorStop(1, 'transparent');
+            c.fillStyle = glow1; c.fillRect(0, 0, W, H);
+            const glow2 = c.createRadialGradient(420, 700, 20, 420, 700, 300);
+            glow2.addColorStop(0, 'rgba(0,229,255,0.08)'); glow2.addColorStop(1, 'transparent');
+            c.fillStyle = glow2; c.fillRect(0, 0, W, H);
+            c.restore();
+
+            // 外层金边
+            c.lineWidth = 8;
+            c.strokeStyle = '#e8c547';
+            c.beginPath(); c.roundRect(6, 6, W - 12, H - 12, 28); c.stroke();
+
+            // 内层发光线
+            c.lineWidth = 2;
+            c.strokeStyle = 'rgba(232,197,71,0.4)';
+            c.beginPath(); c.roundRect(12, 12, W - 24, H - 24, 24); c.stroke();
+
+            // === 标题：金色发光文字 ===
+            const nameText = inputs.name.value.trim() || '未命名';
+            c.save();
+            // 发光底层
+            c.shadowColor = 'rgba(240,192,64,0.6)'; c.shadowBlur = 16;
+            c.fillStyle = '#f0c040';
+            c.font = 'bold 44px "ZCOOL KuaiLe", sans-serif';
+            c.textBaseline = 'middle';
+            c.fillText(nameText, 40, 72);
+            // 主体再画一次让边缘清晰
+            c.shadowBlur = 0;
+            c.fillText(nameText, 40, 72);
+            c.restore();
+
+            // === 类型标签 ===
+            const type = inputs.type.value;
+            const typeW = c.measureText(type).width + 30;
+            const badgeX = W - typeW - 32, badgeY = 40, badgeH = 48;
+            c.fillStyle = 'rgba(0,229,255,0.12)';
+            c.lineWidth = 3;
+            c.strokeStyle = '#00e5ff';
+            c.shadowColor = 'rgba(0,229,255,0.5)'; c.shadowBlur = 10;
+            c.beginPath(); c.roundRect(badgeX, badgeY, typeW, badgeH, 24); c.fill(); c.stroke();
+            c.shadowColor = 'transparent'; c.shadowBlur = 0;
+            c.fillStyle = '#00e5ff';
+            c.font = '22px "ZCOOL KuaiLe", sans-serif';
+            c.fillText(type, badgeX + 15, badgeY + badgeH / 2);
+
+            // === 图片框 ===
+            const imgY = 110;
+            const imgSize = W - 60;
+            // 暗色底色
+            const imgBgGrad = c.createRadialGradient(W/2, imgY + imgSize/2, imgSize*0.05, W/2, imgY + imgSize/2, imgSize*0.7);
+            imgBgGrad.addColorStop(0, '#1a1a40'); imgBgGrad.addColorStop(1, '#0a0a20');
+            c.fillStyle = imgBgGrad;
+            c.lineWidth = 4;
+            c.strokeStyle = '#e8c547';
+            c.shadowColor = 'rgba(232,197,71,0.35)'; c.shadowBlur = 14;
+            c.beginPath(); c.roundRect(30, imgY, imgSize, imgSize, 18); c.fill(); c.stroke();
+            c.shadowColor = 'transparent'; c.shadowBlur = 0;
+
+            // === 画涂鸦图 ===
+            const img = new Image();
+            img.onload = () => {
+                // 白底
+                const pad = 10;
+                c.fillStyle = '#ffffff';
+                c.fillRect(30 + pad, imgY + pad, imgSize - pad*2, imgSize - pad*2);
+
+                const s = Math.min(imgSize - pad*2, imgSize - pad*2);
+                const iw = img.width, ih = img.height;
+                const drawS = Math.min(s / iw, s / ih);
+                const dw = iw * drawS, dh = ih * drawS;
+                c.drawImage(img, 30 + (imgSize - dw) / 2, imgY + (imgSize - dh) / 2, dw, dh);
+
+                // 全息箔覆盖层
+                const holoGrad = c.createLinearGradient(30, imgY, 30 + imgSize, imgY + imgSize);
+                holoGrad.addColorStop(0.25, 'transparent');
+                holoGrad.addColorStop(0.32, 'rgba(0,229,255,0.07)');
+                holoGrad.addColorStop(0.40, 'rgba(180,77,255,0.09)');
+                holoGrad.addColorStop(0.48, 'rgba(255,45,149,0.07)');
+                holoGrad.addColorStop(0.55, 'transparent');
+                c.fillStyle = holoGrad;
+                c.fillRect(30, imgY, imgSize, imgSize);
+
+                // === 数值圆圈 ===
+                const statY = imgY + imgSize + 45;
+                const rarity = rarityInfo(inputs.rarity.value);
+                drawStatCircleNeon(c, 100, statY, inputs.atk.value || 0, '攻击', '#ff6b35');
+                drawStatCircleNeon(c, 300, statY, rarity.stars, rarity.label, '#c878ff', rarity.starFontPx);
+                drawStatCircleNeon(c, 500, statY, inputs.hp.value || 0, '耐久', '#39ff14');
+
+                // === 技能框 ===
+                const skillY = statY + 65;
+                const skillH = H - skillY - 30;
+                c.fillStyle = 'rgba(20,20,50,0.88)';
+                c.lineWidth = 2;
+                c.strokeStyle = 'rgba(232,197,71,0.35)';
+                c.beginPath(); c.roundRect(30, skillY, W - 60, skillH, 14); c.fill(); c.stroke();
+
+                // 技能标题
+                c.save();
+                c.shadowColor = 'rgba(77,201,246,0.6)'; c.shadowBlur = 10;
+                c.fillStyle = '#4dc9f6';
+                c.font = '22px "ZCOOL KuaiLe", sans-serif';
+                c.fillText('技能 / 效果', 52, skillY + 30);
+                c.restore();
+
+                // 技能正文
+                c.fillStyle = '#d0d0e8';
+                c.font = '26px "ZCOOL KuaiLe", sans-serif';
+                wrapText(c, inputs.skill.value.trim() || '暂无描述', 52, skillY + 60, W - 104, 34);
+
+                // === 角落装饰 ===
+                drawCornerOrnament(c, 24, 24, 1);
+                drawCornerOrnament(c, W - 24, 24, 2);
+                drawCornerOrnament(c, 24, H - 24, 3);
+                drawCornerOrnament(c, W - 24, H - 24, 4);
+
+                callback(cvs.toDataURL('image/png'));
+            };
+            img.src = croppedDataUrl;
+        }
+
+        function drawCornerOrnament(c, cx, cy, rot) {
+            c.save();
+            c.translate(cx, cy);
+            c.rotate((rot - 1) * Math.PI / 2);
+            c.strokeStyle = 'rgba(232,197,71,0.5)';
+            c.lineWidth = 2;
+            // 小钻石形状
+            c.beginPath();
+            c.moveTo(0, -10);
+            c.lineTo(6, 0);
+            c.lineTo(0, 10);
+            c.lineTo(-6, 0);
+            c.closePath();
+            c.stroke();
+            c.fillStyle = 'rgba(240,192,64,0.2)';
+            c.fill();
+            c.restore();
+        }
+
+        function drawStatCircleNeon(c, x, y, val, label, accentColor, fontSizePx) {
+            const r = 42;
+            // 外发光
+            c.save();
+            c.shadowColor = accentColor; c.shadowBlur = 14;
+            c.lineWidth = 3;
+            c.strokeStyle = '#e8c547';
+            c.fillStyle = '#0d0d2b';
+            c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke();
+            c.restore();
+
+            // 内圈微光
+            const innerGrad = c.createRadialGradient(x - r*0.3, y - r*0.3, r*0.1, x, y, r);
+            innerGrad.addColorStop(0, 'rgba(255,255,255,0.08)');
+            innerGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            c.fillStyle = innerGrad;
+            c.beginPath(); c.arc(x, y, r - 2, 0, Math.PI * 2); c.fill();
+
+            // 数值文字（带发光）
+            c.save();
+            const fSize = fontSizePx || 28;
+            c.shadowColor = accentColor; c.shadowBlur = 8;
+            c.fillStyle = accentColor;
+            c.font = 'bold ' + fSize + 'px "ZCOOL KuaiLe", sans-serif';
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(String(val), x, y);
+            c.shadowBlur = 0;
+            c.fillText(String(val), x, y);
+            c.restore();
+
+            // 标签
+            c.fillStyle = '#a0a0c0';
+            c.font = '18px "ZCOOL KuaiLe", sans-serif';
+            c.fillText(label, x, y + r + 22);
+        }
+
+        // drawStatCircle 保留兼容（旧调用已替换），保留原函数防止其他引用
+        function drawStatCircle(c, x, y, val, label, color, fontSizePx) {
+            drawStatCircleNeon(c, x, y, val, label, color, fontSizePx);
+        }
+
+        function wrapText(c, text, x, y, maxWidth, lineHeight) {
+            const words = text.split('');
+            let line = '';
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n];
+                const metrics = c.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    c.fillText(line, x, y);
+                    line = words[n];
+                    y += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            c.fillText(line, x, y);
+        }
+    </script>
+</body>
+</html>
